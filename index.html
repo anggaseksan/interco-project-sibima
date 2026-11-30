@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIBIMA Purchasing & Procurement Dashboard</title>
+  <title>SIBIMA Sales, Procurement & Purchasing Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,14 +57,14 @@
             SB
           </span>
           <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            SIBIMA Purchasing & Procurement Dashboard
+            SIBIMA Sales, Procurement & Purchasing Dashboard
           </h1>
           <span id="dataSourceBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             Live Google Sheets
           </span>
         </div>
         <p class="text-xs sm:text-sm text-slate-500">
-          Div. Procurement & Interco • Sinkronisasi Real-Time <span class="font-medium text-slate-700">MASTER ORDER</span> & <span class="font-medium text-slate-700">MASTER RFQ</span> • Margin Komersial Exclude PPN
+          Peran Sales, Procurement & Purchasing • Sinkronisasi Real-Time <span class="font-medium text-slate-700">MASTER ORDER</span> & <span class="font-medium text-slate-700">MASTER RFQ</span> • Margin Komersial Exclude PPN
         </p>
       </div>
 
@@ -161,59 +161,75 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
+        <!-- 1. PO Cust (Sales) -->
+        <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <span>PO Cust</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">Sales</span>
+          </div>
+          <div id="kpiTotalPoCust" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">NO PO CUSTOMER unik</div>
+        </div>
+
+        <!-- 2. PR (Procurement) -->
+        <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Total PR</span>
-            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">PR</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">Procurement</span>
           </div>
           <div id="kpiTotalPr" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
           <div class="text-[11px] text-slate-400 mt-1">Nomor PR unik (Komersial)</div>
         </div>
 
-        <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
-            <span>Total PO</span>
-            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold">PO</span>
+        <!-- 3. PO Vendor (Purchasing) -->
+        <div class="card-surface kpi-card p-4 border-t-2 border-t-indigo-500">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+            <span>PO Vendor</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">Purchasing</span>
           </div>
-          <div id="kpiTotalPo" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-          <div id="subTotalPoBreakdown" class="text-[11px] text-slate-400 mt-1">PO Vendor + PO Cust unik (Komersial)</div>
+          <div id="kpiTotalPoVendor" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Nomor PO Vendor unik</div>
         </div>
 
+        <!-- 4. Total HPP -->
         <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Total HPP (Excl. PPN)</span>
-            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold">HPP</span>
+            <span class="w-7 h-6 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold">HPP</span>
           </div>
           <div id="kpiTotalPembelian" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Total beli komersial excl. PPN</div>
+          <div class="text-[11px] text-slate-400 mt-1">Total beli excl. PPN</div>
         </div>
 
+        <!-- 5. Penjualan -->
         <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Penjualan (Excl. PPN)</span>
-            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">JUAL</span>
+            <span class="w-7 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] font-bold">JUAL</span>
           </div>
           <div id="kpiTotalPenjualan" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Revenue komersial excl. PPN</div>
+          <div class="text-[11px] text-slate-400 mt-1">Revenue excl. PPN</div>
         </div>
 
+        <!-- 6. Outstanding -->
         <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Outstanding</span>
-            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">OUT</span>
+            <span class="w-7 h-6 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center text-[10px] font-bold">OUT</span>
           </div>
           <div id="kpiOutstanding" class="text-base sm:text-lg font-extrabold text-rose-700 truncate">Rp 0</div>
           <div id="subOutstandingRows" class="text-[11px] text-slate-400 mt-1">Nilai Sisa • 0 baris</div>
         </div>
 
+        <!-- 7. Margin Bersih -->
         <div class="card-surface kpi-card p-4">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Margin Bersih</span>
-            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center text-xs font-bold">%</span>
+            <span class="w-7 h-6 rounded-md bg-violet-50 text-violet-600 flex items-center justify-center text-[10px] font-bold">%</span>
           </div>
           <div id="kpiMargin" class="text-base sm:text-lg font-extrabold text-blue-700 truncate">Rp 0</div>
-          <div id="subMarginPct" class="text-[11px] text-slate-400 mt-1">0,00% dari penjualan excl. PPN</div>
+          <div id="subMarginPct" class="text-[11px] text-slate-400 mt-1">0,00% dari penjualan</div>
         </div>
       </div>
     </section>
@@ -295,7 +311,7 @@
       <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO (Komersial)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Vendor (Komersial)</h2>
             <p class="text-xs text-slate-500">Distribusi jumlah dan nilai HPP PO berdasarkan progres</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
@@ -308,7 +324,7 @@
             <canvas id="chartStatusPo"></canvas>
             <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <div id="centerTotalPo" class="text-xl font-extrabold text-slate-900">0</div>
-              <div class="text-[11px] text-slate-400 font-medium">Total PO</div>
+              <div class="text-[11px] text-slate-400 font-medium">PO Vendor</div>
             </div>
           </div>
 
@@ -374,7 +390,7 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Transaksi per User (Komersial)</h2>
-          <p class="text-xs text-slate-500">Distribusi jumlah transaksi (PO/baris), nilai HPP Exclude PPN, dan margin berdasarkan KATEGORI (singkatan customer)</p>
+          <p class="text-xs text-slate-500">Distribusi jumlah transaksi, PO Cust (Sales), PR (Procurement), PO Vendor (Purchasing), nilai HPP, dan margin per KATEGORI</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
           ● Per User
@@ -1094,7 +1110,6 @@
       const prSet = new Set();
       const poVendorSet = new Set();
       const poCustSet = new Set();
-      const poSet = new Set();
       let totalHppExcl = 0;
       let totalPenjualanExcl = 0;
       let totalOut = 0;
@@ -1124,16 +1139,8 @@
         if (!hasTxPayload) return;
 
         if (sc.noPr && hasValue(r[sc.noPr])) prSet.add(String(r[sc.noPr]).trim());
-        if (sc.noPo && hasValue(r[sc.noPo])) {
-          const vPo = String(r[sc.noPo]).trim();
-          poVendorSet.add(vPo);
-          poSet.add(vPo);
-        }
-        if (sc.noPoCust && hasValue(r[sc.noPoCust])) {
-          const cPo = String(r[sc.noPoCust]).trim();
-          poCustSet.add(cPo);
-          poSet.add(cPo);
-        }
+        if (sc.noPo && hasValue(r[sc.noPo])) poVendorSet.add(String(r[sc.noPo]).trim());
+        if (sc.noPoCust && hasValue(r[sc.noPoCust])) poCustSet.add(String(r[sc.noPoCust]).trim());
 
         const hpp = getRowHppExclPpn(r, sc);
         const jual = getRowPenjualanExclPpn(r, sc);
@@ -1168,12 +1175,21 @@
             ? String(r[sc.userProc]).trim().toUpperCase().replace(/\s+/g, " ")
             : String(r[sc.customer]).trim().toUpperCase().replace(/\s+/g, " ");
           if (!userMap.has(userName)) {
-            userMap.set(userName, { name: userName, txCount: 0, poSet: new Set(), hpp: 0, jual: 0 });
+            userMap.set(userName, {
+              name: userName,
+              txCount: 0,
+              poCustSet: new Set(),
+              prSet: new Set(),
+              poVendorSet: new Set(),
+              hpp: 0,
+              jual: 0
+            });
           }
           const uEntry = userMap.get(userName);
           uEntry.txCount += 1;
-          if (sc.noPo && hasValue(r[sc.noPo])) uEntry.poSet.add(String(r[sc.noPo]).trim());
-          if (sc.noPoCust && hasValue(r[sc.noPoCust])) uEntry.poSet.add(String(r[sc.noPoCust]).trim());
+          if (sc.noPoCust && hasValue(r[sc.noPoCust])) uEntry.poCustSet.add(String(r[sc.noPoCust]).trim());
+          if (sc.noPr && hasValue(r[sc.noPr])) uEntry.prSet.add(String(r[sc.noPr]).trim());
+          if (sc.noPo && hasValue(r[sc.noPo])) uEntry.poVendorSet.add(String(r[sc.noPo]).trim());
           uEntry.hpp += hpp;
           uEntry.jual += jual;
         }
@@ -1195,10 +1211,9 @@
       const progressRealisasiPct = totalHppExcl > 0 ? (realisasi / totalHppExcl) * 100 : 0;
       const outPct = totalHppExcl > 0 ? (totalOut / totalHppExcl) * 100 : 0;
 
+      document.getElementById("kpiTotalPoCust").textContent = formatNumber(poCustSet.size);
       document.getElementById("kpiTotalPr").textContent = formatNumber(prSet.size);
-      document.getElementById("kpiTotalPo").textContent = formatNumber(poSet.size);
-      document.getElementById("subTotalPoBreakdown").textContent =
-        `${formatNumber(poVendorSet.size)} PO Vendor • ${formatNumber(poCustSet.size)} PO Cust`;
+      document.getElementById("kpiTotalPoVendor").textContent = formatNumber(poVendorSet.size);
       document.getElementById("kpiTotalPembelian").textContent = formatRupiah(totalHppExcl);
       document.getElementById("kpiTotalPenjualan").textContent = formatRupiah(totalPenjualanExcl);
       document.getElementById("kpiOutstanding").textContent = formatRupiah(totalOut);
@@ -1310,7 +1325,7 @@
       });
 
       const totalRowsCount = rows.length || 1;
-      document.getElementById("centerTotalPo").textContent = formatNumber(poSet.size || rows.length);
+      document.getElementById("centerTotalPo").textContent = formatNumber(poVendorSet.size || rows.length);
 
       const compPct = ((poStats.COMPLETE.count / totalRowsCount) * 100).toFixed(1).replace(".", ",");
       const partPct = ((poStats.PARTIAL.count / totalRowsCount) * 100).toFixed(1).replace(".", ",");
@@ -1485,7 +1500,7 @@
                 label: ctx => {
                   const uObj = userSorted[ctx.dataIndex];
                   if (!uObj) return ` ${formatNumber(ctx.parsed.x)} transaksi`;
-                  return ` ${formatNumber(uObj.txCount)} transaksi (${formatNumber(uObj.poSet.size)} PO) • HPP ${formatRupiah(uObj.hpp)}`;
+                  return ` ${formatNumber(uObj.txCount)} baris (${formatNumber(uObj.poCustSet.size)} PO Cust • ${formatNumber(uObj.prSet.size)} PR • ${formatNumber(uObj.poVendorSet.size)} PO Vendor) • HPP ${formatRupiah(uObj.hpp)}`;
                 }
               }
             }
@@ -1529,7 +1544,10 @@
                 <span class="text-[11px] font-semibold text-indigo-700 shrink-0">${shareTx.toFixed(1).replace(".", ",")}%</span>
               </div>
               <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">
-                ${formatNumber(u.txCount)} Transaksi <span class="text-[11px] font-semibold text-slate-500">(${formatNumber(u.poSet.size)} PO)</span>
+                ${formatNumber(u.txCount)} Transaksi
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5 truncate">
+                ${formatNumber(u.poCustSet.size)} PO Cust • ${formatNumber(u.prSet.size)} PR • ${formatNumber(u.poVendorSet.size)} PO Vendor
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">
                 HPP: ${formatCompactRupiah(u.hpp)} • Mrg ${uMarginPct.toFixed(1).replace(".", ",")}%
