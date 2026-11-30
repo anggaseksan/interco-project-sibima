@@ -311,8 +311,8 @@
       <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Vendor (Komersial)</h2>
-            <p class="text-xs text-slate-500">Distribusi jumlah dan nilai HPP PO berdasarkan progres</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Vendor & PO Cust (Komersial)</h2>
+            <p class="text-xs text-slate-500">Distribusi baris, jumlah PO Vendor & PO Cust unik, HPP & Penjualan</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
             ● PO Status
@@ -320,46 +320,55 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
-          <div class="sm:col-span-5 chart-box h-[210px] flex items-center justify-center relative">
+          <div class="sm:col-span-5 chart-box h-[215px] flex items-center justify-center relative">
             <canvas id="chartStatusPo"></canvas>
-            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div id="centerTotalPo" class="text-xl font-extrabold text-slate-900">0</div>
-              <div class="text-[11px] text-slate-400 font-medium">PO Vendor</div>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+              <div id="centerTotalPo" class="text-lg font-extrabold text-slate-900">0 PO V • 0 PO C</div>
+              <div class="text-[10px] text-slate-400 font-medium leading-tight">PO Vendor & PO Cust</div>
             </div>
           </div>
 
           <div class="sm:col-span-7 space-y-2.5">
             <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  Complete <span class="font-normal text-[11px] text-slate-400">(Sudah Diterima)</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span>Complete <span class="font-normal text-[11px] text-slate-400">(Sudah Diterima)</span></span>
                 </div>
-                <div id="subPoComplete" class="text-[11px] text-slate-400 mt-0.5">0 baris • 0,0%</div>
+                <div id="subPoComplete" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
               </div>
-              <div id="valPoComplete" class="text-xs sm:text-sm font-extrabold text-slate-900 text-right">Rp 0</div>
+              <div class="text-right shrink-0">
+                <div id="valPoComplete" class="text-xs sm:text-sm font-extrabold text-slate-900">Rp 0</div>
+                <div id="jualPoComplete" class="text-[10px] font-semibold text-emerald-700 mt-0.5">Jual: Rp 0</div>
+              </div>
             </div>
 
             <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                  Open <span class="font-normal text-[11px] text-slate-400">(Belum Diproses / PO / Bayar / Kirim)</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span>Open <span class="font-normal text-[11px] text-slate-400">(Belum Diproses / PO / Bayar / Kirim)</span></span>
                 </div>
-                <div id="subPoOpen" class="text-[11px] text-slate-400 mt-0.5">0 baris • 0,0%</div>
+                <div id="subPoOpen" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
               </div>
-              <div id="valPoOpen" class="text-xs sm:text-sm font-extrabold text-slate-900 text-right">Rp 0</div>
+              <div class="text-right shrink-0">
+                <div id="valPoOpen" class="text-xs sm:text-sm font-extrabold text-slate-900">Rp 0</div>
+                <div id="jualPoOpen" class="text-[10px] font-semibold text-amber-700 mt-0.5">Jual: Rp 0</div>
+              </div>
             </div>
 
             <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                  <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-                  Close <span class="font-normal text-[11px] text-slate-400">(Cancel / Pending)</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+                  <span>Close <span class="font-normal text-[11px] text-slate-400">(Cancel / Pending)</span></span>
                 </div>
-                <div id="subPoClose" class="text-[11px] text-slate-400 mt-0.5">0 baris • 0,0%</div>
+                <div id="subPoClose" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
               </div>
-              <div id="valPoClose" class="text-xs sm:text-sm font-extrabold text-slate-700 text-right">Rp 0</div>
+              <div class="text-right shrink-0">
+                <div id="valPoClose" class="text-xs sm:text-sm font-extrabold text-slate-700">Rp 0</div>
+                <div id="jualPoClose" class="text-[10px] font-semibold text-slate-500 mt-0.5">Jual: Rp 0</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1116,9 +1125,9 @@
 
       const monthTrendMap = new Map();
       const poStats = {
-        COMPLETE: { count: 0, value: 0 },
-        OPEN: { count: 0, value: 0 },
-        CLOSE: { count: 0, value: 0 }
+        COMPLETE: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() },
+        OPEN: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() },
+        CLOSE: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() }
       };
 
       const katMap = new Map();
@@ -1159,6 +1168,9 @@
         if (poStats[poClass]) {
           poStats[poClass].count += 1;
           poStats[poClass].value += hpp;
+          poStats[poClass].jual += jual;
+          if (sc.noPo && hasValue(r[sc.noPo])) poStats[poClass].poVend.add(String(r[sc.noPo]).trim());
+          if (sc.noPoCust && hasValue(r[sc.noPoCust])) poStats[poClass].poCust.add(String(r[sc.noPoCust]).trim());
         }
 
         const katName = sc.kategoriBarang && hasValue(r[sc.kategoriBarang])
@@ -1337,21 +1349,31 @@
         if (!hasTxPayload) return;
         poStats.CLOSE.count += 1;
         poStats.CLOSE.value += getRowHppExclPpn(r, sc);
+        poStats.CLOSE.jual += getRowPenjualanExclPpn(r, sc);
+        if (sc.noPo && hasValue(r[sc.noPo])) poStats.CLOSE.poVend.add(String(r[sc.noPo]).trim());
+        if (sc.noPoCust && hasValue(r[sc.noPoCust])) poStats.CLOSE.poCust.add(String(r[sc.noPoCust]).trim());
       });
 
+      const allStatusPoVend = new Set([...poStats.COMPLETE.poVend, ...poStats.OPEN.poVend, ...poStats.CLOSE.poVend]);
+      const allStatusPoCust = new Set([...poStats.COMPLETE.poCust, ...poStats.OPEN.poCust, ...poStats.CLOSE.poCust]);
       const totalStatusRows = (poStats.COMPLETE.count + poStats.OPEN.count + poStats.CLOSE.count) || 1;
-      document.getElementById("centerTotalPo").textContent = formatNumber(poVendorSet.size || rows.length);
+      document.getElementById("centerTotalPo").textContent = `${formatNumber(allStatusPoVend.size)} PO V • ${formatNumber(allStatusPoCust.size)} PO C`;
 
       const compPct = ((poStats.COMPLETE.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
       const openPct = ((poStats.OPEN.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
       const closePct = ((poStats.CLOSE.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
 
-      document.getElementById("subPoComplete").textContent = `${formatNumber(poStats.COMPLETE.count)} baris • ${compPct}%`;
+      document.getElementById("subPoComplete").textContent = `${formatNumber(poStats.COMPLETE.count)} baris • ${compPct}% • ${formatNumber(poStats.COMPLETE.poVend.size)} PO Vend • ${formatNumber(poStats.COMPLETE.poCust.size)} PO Cust`;
       document.getElementById("valPoComplete").textContent = formatRupiah(poStats.COMPLETE.value);
-      document.getElementById("subPoOpen").textContent = `${formatNumber(poStats.OPEN.count)} baris • ${openPct}%`;
+      document.getElementById("jualPoComplete").textContent = `Jual: ${formatRupiah(poStats.COMPLETE.jual)}`;
+
+      document.getElementById("subPoOpen").textContent = `${formatNumber(poStats.OPEN.count)} baris • ${openPct}% • ${formatNumber(poStats.OPEN.poVend.size)} PO Vend • ${formatNumber(poStats.OPEN.poCust.size)} PO Cust`;
       document.getElementById("valPoOpen").textContent = formatRupiah(poStats.OPEN.value);
-      document.getElementById("subPoClose").textContent = `${formatNumber(poStats.CLOSE.count)} baris • ${closePct}%`;
+      document.getElementById("jualPoOpen").textContent = `Jual: ${formatRupiah(poStats.OPEN.jual)}`;
+
+      document.getElementById("subPoClose").textContent = `${formatNumber(poStats.CLOSE.count)} baris • ${closePct}% • ${formatNumber(poStats.CLOSE.poVend.size)} PO Vend • ${formatNumber(poStats.CLOSE.poCust.size)} PO Cust`;
       document.getElementById("valPoClose").textContent = formatRupiah(poStats.CLOSE.value);
+      document.getElementById("jualPoClose").textContent = `Jual: ${formatRupiah(poStats.CLOSE.jual)}`;
 
       upsertChart("statusPo", "chartStatusPo", {
         type: "doughnut",
