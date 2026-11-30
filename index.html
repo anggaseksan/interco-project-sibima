@@ -177,7 +177,7 @@
             <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs font-bold">PO</span>
           </div>
           <div id="kpiTotalPo" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Nomor PO unik (Komersial)</div>
+          <div id="subTotalPoBreakdown" class="text-[11px] text-slate-400 mt-1">PO Vendor + PO Cust unik (Komersial)</div>
         </div>
 
         <div class="card-surface kpi-card p-4">
@@ -1092,6 +1092,8 @@
         `${formatNumber(excludedRows.length)} baris Cancel/Pending dikecualikan dari margin`;
 
       const prSet = new Set();
+      const poVendorSet = new Set();
+      const poCustSet = new Set();
       const poSet = new Set();
       let totalHppExcl = 0;
       let totalPenjualanExcl = 0;
@@ -1122,7 +1124,16 @@
         if (!hasTxPayload) return;
 
         if (sc.noPr && hasValue(r[sc.noPr])) prSet.add(String(r[sc.noPr]).trim());
-        if (sc.noPo && hasValue(r[sc.noPo])) poSet.add(String(r[sc.noPo]).trim());
+        if (sc.noPo && hasValue(r[sc.noPo])) {
+          const vPo = String(r[sc.noPo]).trim();
+          poVendorSet.add(vPo);
+          poSet.add(vPo);
+        }
+        if (sc.noPoCust && hasValue(r[sc.noPoCust])) {
+          const cPo = String(r[sc.noPoCust]).trim();
+          poCustSet.add(cPo);
+          poSet.add(cPo);
+        }
 
         const hpp = getRowHppExclPpn(r, sc);
         const jual = getRowPenjualanExclPpn(r, sc);
@@ -1162,6 +1173,7 @@
           const uEntry = userMap.get(userName);
           uEntry.txCount += 1;
           if (sc.noPo && hasValue(r[sc.noPo])) uEntry.poSet.add(String(r[sc.noPo]).trim());
+          if (sc.noPoCust && hasValue(r[sc.noPoCust])) uEntry.poSet.add(String(r[sc.noPoCust]).trim());
           uEntry.hpp += hpp;
           uEntry.jual += jual;
         }
@@ -1185,6 +1197,8 @@
 
       document.getElementById("kpiTotalPr").textContent = formatNumber(prSet.size);
       document.getElementById("kpiTotalPo").textContent = formatNumber(poSet.size);
+      document.getElementById("subTotalPoBreakdown").textContent =
+        `${formatNumber(poVendorSet.size)} PO Vendor • ${formatNumber(poCustSet.size)} PO Cust`;
       document.getElementById("kpiTotalPembelian").textContent = formatRupiah(totalHppExcl);
       document.getElementById("kpiTotalPenjualan").textContent = formatRupiah(totalPenjualanExcl);
       document.getElementById("kpiOutstanding").textContent = formatRupiah(totalOut);
