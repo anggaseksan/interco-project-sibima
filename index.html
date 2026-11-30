@@ -308,23 +308,50 @@
 
     <!-- ROW 2 CHARTS -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between">
-        <div class="flex items-start justify-between gap-2 mb-3">
+      <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Vendor & PO Cust (Komersial)</h2>
-            <p class="text-xs text-slate-500">Distribusi baris, jumlah PO Vendor & PO Cust unik, HPP & Penjualan</p>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Cust vs PO Vendor (Komersial)</h2>
+            <p class="text-xs text-slate-500">Dipisah karena tidak semua pesanan customer beli ke vendor (ada barang stok sendiri)</p>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
-            ● PO Status
-          </span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0" role="tablist" aria-label="Mode Status PO">
+            <button id="tabPoCust" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition">
+              PO Cust (Sales)
+            </button>
+            <button id="tabPoVendor" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              PO Vendor (Beli Luar)
+            </button>
+          </div>
+        </div>
+
+        <!-- Ringkasan perbandingan cepat PO Cust vs PO Vendor -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wide text-sky-800">PO Cust Unik</div>
+              <div id="badgeTotalPoCust" class="text-sm font-extrabold text-slate-900">0 PO Cust</div>
+            </div>
+            <div id="badgeStockNote" class="text-[10px] font-semibold text-sky-700 text-right">
+              0 tanpa PO Vend (Stok)
+            </div>
+          </div>
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wide text-indigo-800">PO Vendor Unik</div>
+              <div id="badgeTotalPoVendor" class="text-sm font-extrabold text-slate-900">0 PO Vend</div>
+            </div>
+            <div id="badgeVendorCoverage" class="text-[10px] font-semibold text-indigo-700 text-right">
+              0 item beli ke luar
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
           <div class="sm:col-span-5 chart-box h-[215px] flex items-center justify-center relative">
             <canvas id="chartStatusPo"></canvas>
             <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-              <div id="centerTotalPo" class="text-lg font-extrabold text-slate-900">0 PO V • 0 PO C</div>
-              <div class="text-[10px] text-slate-400 font-medium leading-tight">PO Vendor & PO Cust</div>
+              <div id="centerTotalPo" class="text-lg font-extrabold text-slate-900">0</div>
+              <div id="centerSubPo" class="text-[10px] text-slate-400 font-medium leading-tight">PO Cust Unik</div>
             </div>
           </div>
 
@@ -335,7 +362,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                   <span>Complete <span class="font-normal text-[11px] text-slate-400">(Sudah Diterima)</span></span>
                 </div>
-                <div id="subPoComplete" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
+                <div id="subPoComplete" class="text-[11px] text-slate-500 mt-0.5 truncate">0 PO unik • 0 baris (0,0%)</div>
               </div>
               <div class="text-right shrink-0">
                 <div id="valPoComplete" class="text-xs sm:text-sm font-extrabold text-slate-900">Rp 0</div>
@@ -349,7 +376,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
                   <span>Open <span class="font-normal text-[11px] text-slate-400">(Belum Diproses / PO / Bayar / Kirim)</span></span>
                 </div>
-                <div id="subPoOpen" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
+                <div id="subPoOpen" class="text-[11px] text-slate-500 mt-0.5 truncate">0 PO unik • 0 baris (0,0%)</div>
               </div>
               <div class="text-right shrink-0">
                 <div id="valPoOpen" class="text-xs sm:text-sm font-extrabold text-slate-900">Rp 0</div>
@@ -363,7 +390,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
                   <span>Close <span class="font-normal text-[11px] text-slate-400">(Cancel / Pending)</span></span>
                 </div>
-                <div id="subPoClose" class="text-[11px] text-slate-500 mt-0.5 truncate">0 baris • 0,0% • 0 PO Vend • 0 PO Cust</div>
+                <div id="subPoClose" class="text-[11px] text-slate-500 mt-0.5 truncate">0 PO unik • 0 baris (0,0%)</div>
               </div>
               <div class="text-right shrink-0">
                 <div id="valPoClose" class="text-xs sm:text-sm font-extrabold text-slate-700">Rp 0</div>
@@ -561,6 +588,7 @@
       filteredCommercialActive: [],
       filteredCommercialExcluded: [],
       filteredInternal: [],
+      poStatusMode: "CUST",
       charts: {}
     };
 
@@ -1344,7 +1372,22 @@
         }
       });
 
-      excludedRows.forEach(r => {
+      const custStatusStats = {
+        COMPLETE: { count: 0, value: 0, jual: 0, poSet: new Set() },
+        OPEN: { count: 0, value: 0, jual: 0, poSet: new Set() },
+        CLOSE: { count: 0, value: 0, jual: 0, poSet: new Set() }
+      };
+      const vendStatusStats = {
+        COMPLETE: { count: 0, value: 0, jual: 0, poSet: new Set() },
+        OPEN: { count: 0, value: 0, jual: 0, poSet: new Set() },
+        CLOSE: { count: 0, value: 0, jual: 0, poSet: new Set() }
+      };
+      const allCustPoSet = new Set();
+      const allVendPoSet = new Set();
+      let stockRowsCount = 0;
+      let externalBuyRowsCount = 0;
+
+      const processPoSplitRow = (r, isExcl) => {
         const hasTxPayload =
           (sc.item && hasValue(r[sc.item])) ||
           (sc.noPo && hasValue(r[sc.noPo])) ||
@@ -1354,41 +1397,93 @@
           getRowHppExclPpn(r, sc) !== 0 ||
           getRowPenjualanExclPpn(r, sc) !== 0;
         if (!hasTxPayload) return;
-        poStats.CLOSE.count += 1;
-        poStats.CLOSE.value += getRowHppExclPpn(r, sc);
-        poStats.CLOSE.jual += getRowPenjualanExclPpn(r, sc);
-        if (sc.noPo && hasValue(r[sc.noPo])) poStats.CLOSE.poVend.add(String(r[sc.noPo]).trim());
-        if (sc.noPoCust && hasValue(r[sc.noPoCust])) poStats.CLOSE.poCust.add(String(r[sc.noPoCust]).trim());
-      });
 
-      const allStatusPoVend = new Set([...poStats.COMPLETE.poVend, ...poStats.OPEN.poVend, ...poStats.CLOSE.poVend]);
-      const allStatusPoCust = new Set([...poStats.COMPLETE.poCust, ...poStats.OPEN.poCust, ...poStats.CLOSE.poCust]);
-      const totalStatusRows = (poStats.COMPLETE.count + poStats.OPEN.count + poStats.CLOSE.count) || 1;
-      document.getElementById("centerTotalPo").textContent = `${formatNumber(allStatusPoVend.size)} PO V • ${formatNumber(allStatusPoCust.size)} PO C`;
+        const hpp = getRowHppExclPpn(r, sc);
+        const jual = getRowPenjualanExclPpn(r, sc);
+        const stBucket = isExcl ? "CLOSE" : classifyPoStatus(r, sc);
+        const hasCustPo = sc.noPoCust && hasValue(r[sc.noPoCust]);
+        const hasVendPo = sc.noPo && hasValue(r[sc.noPo]);
 
-      const compPct = ((poStats.COMPLETE.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
-      const openPct = ((poStats.OPEN.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
-      const closePct = ((poStats.CLOSE.count / totalStatusRows) * 100).toFixed(1).replace(".", ",");
+        if (!isExcl) {
+          if (hasVendPo) externalBuyRowsCount += 1;
+          else stockRowsCount += 1;
+        }
 
-      document.getElementById("subPoComplete").textContent = `${formatNumber(poStats.COMPLETE.count)} baris • ${compPct}% • ${formatNumber(poStats.COMPLETE.poVend.size)} PO Vend • ${formatNumber(poStats.COMPLETE.poCust.size)} PO Cust`;
-      document.getElementById("valPoComplete").textContent = formatRupiah(poStats.COMPLETE.value);
-      document.getElementById("jualPoComplete").textContent = `Jual: ${formatRupiah(poStats.COMPLETE.jual)}`;
+        if (hasCustPo) {
+          const cKey = String(r[sc.noPoCust]).trim().toUpperCase();
+          allCustPoSet.add(cKey);
+          if (custStatusStats[stBucket]) {
+            custStatusStats[stBucket].count += 1;
+            custStatusStats[stBucket].value += hpp;
+            custStatusStats[stBucket].jual += jual;
+            custStatusStats[stBucket].poSet.add(cKey);
+          }
+        }
 
-      document.getElementById("subPoOpen").textContent = `${formatNumber(poStats.OPEN.count)} baris • ${openPct}% • ${formatNumber(poStats.OPEN.poVend.size)} PO Vend • ${formatNumber(poStats.OPEN.poCust.size)} PO Cust`;
-      document.getElementById("valPoOpen").textContent = formatRupiah(poStats.OPEN.value);
-      document.getElementById("jualPoOpen").textContent = `Jual: ${formatRupiah(poStats.OPEN.jual)}`;
+        if (hasVendPo) {
+          const vKey = String(r[sc.noPo]).trim().toUpperCase();
+          allVendPoSet.add(vKey);
+          if (vendStatusStats[stBucket]) {
+            vendStatusStats[stBucket].count += 1;
+            vendStatusStats[stBucket].value += hpp;
+            vendStatusStats[stBucket].jual += jual;
+            vendStatusStats[stBucket].poSet.add(vKey);
+          }
+        }
+      };
 
-      document.getElementById("subPoClose").textContent = `${formatNumber(poStats.CLOSE.count)} baris • ${closePct}% • ${formatNumber(poStats.CLOSE.poVend.size)} PO Vend • ${formatNumber(poStats.CLOSE.poCust.size)} PO Cust`;
-      document.getElementById("valPoClose").textContent = formatRupiah(poStats.CLOSE.value);
-      document.getElementById("jualPoClose").textContent = `Jual: ${formatRupiah(poStats.CLOSE.jual)}`;
+      rows.forEach(r => processPoSplitRow(r, false));
+      excludedRows.forEach(r => processPoSplitRow(r, true));
+
+      document.getElementById("badgeTotalPoCust").textContent = `${formatNumber(allCustPoSet.size)} PO Cust`;
+      document.getElementById("badgeStockNote").textContent = `${formatNumber(stockRowsCount)} baris tanpa PO Vend (Stok/Lainnya)`;
+      document.getElementById("badgeTotalPoVendor").textContent = `${formatNumber(allVendPoSet.size)} PO Vend`;
+      document.getElementById("badgeVendorCoverage").textContent = `${formatNumber(externalBuyRowsCount)} baris punya PO Vend`;
+
+      const mode = state.poStatusMode || "CUST";
+      const activeStats = mode === "VENDOR" ? vendStatusStats : custStatusStats;
+      const unitLabel = mode === "VENDOR" ? "PO Vend" : "PO Cust";
+
+      const tabCustEl = document.getElementById("tabPoCust");
+      const tabVendEl = document.getElementById("tabPoVendor");
+      if (tabCustEl && tabVendEl) {
+        if (mode === "CUST") {
+          tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition";
+          tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        } else {
+          tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-2xs transition";
+          tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        }
+      }
+
+      const uniqueTotalActive = mode === "VENDOR" ? allVendPoSet.size : allCustPoSet.size;
+      const totalActiveRows = (activeStats.COMPLETE.count + activeStats.OPEN.count + activeStats.CLOSE.count) || 1;
+      document.getElementById("centerTotalPo").textContent = `${formatNumber(uniqueTotalActive)} ${unitLabel}`;
+      document.getElementById("centerSubPo").textContent = mode === "VENDOR" ? "PO Vendor Unik (Beli Luar)" : "PO Customer Unik (Penjualan)";
+
+      const compPct = ((activeStats.COMPLETE.count / totalActiveRows) * 100).toFixed(1).replace(".", ",");
+      const openPct = ((activeStats.OPEN.count / totalActiveRows) * 100).toFixed(1).replace(".", ",");
+      const closePct = ((activeStats.CLOSE.count / totalActiveRows) * 100).toFixed(1).replace(".", ",");
+
+      document.getElementById("subPoComplete").textContent = `${formatNumber(activeStats.COMPLETE.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.COMPLETE.count)} baris (${compPct}%)`;
+      document.getElementById("valPoComplete").textContent = formatRupiah(activeStats.COMPLETE.value);
+      document.getElementById("jualPoComplete").textContent = `Jual: ${formatRupiah(activeStats.COMPLETE.jual)}`;
+
+      document.getElementById("subPoOpen").textContent = `${formatNumber(activeStats.OPEN.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.OPEN.count)} baris (${openPct}%)`;
+      document.getElementById("valPoOpen").textContent = formatRupiah(activeStats.OPEN.value);
+      document.getElementById("jualPoOpen").textContent = `Jual: ${formatRupiah(activeStats.OPEN.jual)}`;
+
+      document.getElementById("subPoClose").textContent = `${formatNumber(activeStats.CLOSE.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.CLOSE.count)} baris (${closePct}%)`;
+      document.getElementById("valPoClose").textContent = formatRupiah(activeStats.CLOSE.value);
+      document.getElementById("jualPoClose").textContent = `Jual: ${formatRupiah(activeStats.CLOSE.jual)}`;
 
       upsertChart("statusPo", "chartStatusPo", {
         type: "doughnut",
         data: {
           labels: ["Complete", "Open", "Close"],
           datasets: [{
-            data: (poStats.COMPLETE.count + poStats.OPEN.count + poStats.CLOSE.count) > 0
-              ? [poStats.COMPLETE.count, poStats.OPEN.count, poStats.CLOSE.count]
+            data: (activeStats.COMPLETE.count + activeStats.OPEN.count + activeStats.CLOSE.count) > 0
+              ? [activeStats.COMPLETE.count, activeStats.OPEN.count, activeStats.CLOSE.count]
               : [1, 0, 0],
             backgroundColor: ["#10b981", "#f59e0b", "#64748b"],
             borderWidth: 0,
@@ -1403,7 +1498,12 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: ctx => ` ${ctx.label}: ${formatNumber(ctx.parsed)} baris`
+                label: ctx => {
+                  const keys = ["COMPLETE", "OPEN", "CLOSE"];
+                  const stObj = activeStats[keys[ctx.dataIndex]];
+                  const poCnt = stObj ? stObj.poSet.size : 0;
+                  return ` ${ctx.label}: ${formatNumber(poCnt)} ${unitLabel} (${formatNumber(ctx.parsed)} baris)`;
+                }
               }
             }
           }
@@ -1883,6 +1983,14 @@
       showStatusBanner("Semua filter telah direset.", "info");
     });
 
+    document.getElementById("tabPoCust").addEventListener("click", () => {
+      state.poStatusMode = "CUST";
+      renderDashboard();
+    });
+    document.getElementById("tabPoVendor").addEventListener("click", () => {
+      state.poStatusMode = "VENDOR";
+      renderDashboard();
+    });
     document.getElementById("btnRefresh").addEventListener("click", () => loadDashboardData(true));
     document.getElementById("btnExportCsv").addEventListener("click", exportFilteredCsv);
     document.getElementById("btnCloseStatus").addEventListener("click", () => {
