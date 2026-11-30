@@ -470,7 +470,7 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">Outstanding Berdasarkan Status BPV</h2>
-          <p class="text-xs text-slate-500">Monitoring pengajuan pembayaran (BELUM BPV → CREATED → HUTANG N+30 → SENT TO AP → DONE)</p>
+          <p class="text-xs text-slate-500">Monitoring pengajuan pembayaran (BELUM BPV → CREATED → SENT TO AP → DONE • HUTANG N+30)</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
           ● BPV Status
@@ -524,7 +524,7 @@
     };
     const AUTO_REFRESH_MS = 60000;
     const INTERNAL_KEYWORDS = ["SIBIMA", "GA SIBIMA", "AMIN", "AMIIN", "GA AMIIN", "GA AMIN", "INTERNAL"];
-    const BPV_STATUS_ORDER = ["TIDAK BPV", "BELUM BPV", "CREATED", "HUTANG N+30", "SENT TO AP", "DONE"];
+    const BPV_STATUS_ORDER = ["TIDAK BPV", "BELUM BPV", "CREATED", "SENT TO AP", "DONE", "HUTANG N+30"];
 
     const SAMPLE_RFQ_ROWS = [
       { "TANGGAL RFQ": "2026-07-09", "KATEGORI": "PROYEK", "KATEGORI (1)": "ELEKTRONIK", "CUSTOMER": "PT. ASRI KARYA LESTARI", "ITEM PERMINTAAN": "UPS Rackmount 3000VA", "QTY": 2, "STATUS": "COMPLETE", "NO SQ": "SIBSQ26070001" }
