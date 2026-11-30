@@ -1085,6 +1085,7 @@
         hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-blue-700">Komersial</span> (termasuk Margin Exclude PPN)`;
         kpiTitle.textContent = "Ringkasan Komersial Eksternal (Non-Internal • Non-Cancel/Pending)";
         kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3";
+        document.getElementById("cardPoCust").classList.remove("hidden");
         cardPenjualan.classList.remove("hidden");
         cardMargin.classList.remove("hidden");
         boxPersentaseMargin.classList.remove("hidden");
@@ -1108,7 +1109,8 @@
 
         hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-amber-700">Internal (PO Vendor Only)</span> • Tanpa margin`;
         kpiTitle.textContent = "Ringkasan Transaksi Internal • PO Vendor Only (Tanpa Margin)";
-        kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3";
+        kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3";
+        document.getElementById("cardPoCust").classList.add("hidden");
         cardPenjualan.classList.add("hidden");
         cardMargin.classList.add("hidden");
         boxPersentaseMargin.classList.add("hidden");
@@ -1428,6 +1430,16 @@
       rows.forEach(r => processPoSplitRow(r, false));
       excludedRows.forEach(r => processPoSplitRow(r, true));
 
+      const badgeCustBox = document.getElementById("badgeTotalPoCust").closest("div.rounded-xl");
+      const badgeVendBox = document.getElementById("badgeTotalPoVendor").closest("div.rounded-xl");
+      const poSplitGrid = badgeCustBox.parentElement;
+      if (isInternal) {
+        badgeCustBox.classList.add("hidden");
+        poSplitGrid.className = "grid grid-cols-1 gap-2.5";
+      } else {
+        badgeCustBox.classList.remove("hidden");
+        poSplitGrid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+      }
       document.getElementById("badgeTotalPoCust").textContent = `${formatNumber(allCustPoSet.size)} PO Cust`;
       document.getElementById("badgeStockNote").textContent = `${formatNumber(stockRowsCount)} baris tanpa PO Vend (Stok/Lainnya)`;
       document.getElementById("badgeTotalPoVendor").textContent = `${formatNumber(allVendPoSet.size)} PO Vend`;
@@ -1635,7 +1647,10 @@
                 label: ctx => {
                   const uObj = userSorted[ctx.dataIndex];
                   if (!uObj) return ` ${formatNumber(ctx.parsed.x)} transaksi`;
-                  return ` ${formatNumber(uObj.txCount)} baris (${formatNumber(uObj.poCustSet.size)} PO Cust • ${formatNumber(uObj.prSet.size)} PR • ${formatNumber(uObj.poVendorSet.size)} PO Vendor) • HPP ${formatRupiah(uObj.hpp)}`;
+                  const docSummary = isInternal
+                    ? `${formatNumber(uObj.prSet.size)} PR • ${formatNumber(uObj.poVendorSet.size)} PO Vendor`
+                    : `${formatNumber(uObj.poCustSet.size)} PO Cust • ${formatNumber(uObj.prSet.size)} PR • ${formatNumber(uObj.poVendorSet.size)} PO Vendor`;
+                  return ` ${formatNumber(uObj.txCount)} baris (${docSummary}) • HPP ${formatRupiah(uObj.hpp)}`;
                 }
               }
             }
@@ -1680,7 +1695,7 @@
                 ${formatNumber(u.txCount)} Transaksi
               </div>
               <div class="text-[11px] text-slate-600 mt-0.5 truncate">
-                ${formatNumber(u.poCustSet.size)} PO Cust • ${formatNumber(u.prSet.size)} PR • ${formatNumber(u.poVendorSet.size)} PO Vendor
+                ${isInternal ? "" : `${formatNumber(u.poCustSet.size)} PO Cust • `}${formatNumber(u.prSet.size)} PR • ${formatNumber(u.poVendorSet.size)} PO Vendor
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">
                 ${finLine}
