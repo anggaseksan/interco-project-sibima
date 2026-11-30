@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIBIMA Sales, Procurement & Purchasing Dashboard</title>
+  <title>SIBIMA Interco & Project Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -57,7 +57,7 @@
             SB
           </span>
           <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            SIBIMA Sales, Procurement & Purchasing Dashboard
+            SIBIMA Interco & Project Dashboard
           </h1>
           <span id="dataSourceBadge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             Live Google Sheets
@@ -1048,8 +1048,11 @@
 
       matching.forEach(row => {
         if (isInternalTransaction(row, sc)) {
-          if (isCancelledOrPending(row, sc)) internalExcluded.push(row);
-          else internalActive.push(row);
+          const hasPoVendor = sc.noPo ? hasValue(row[sc.noPo]) : false;
+          if (hasPoVendor) {
+            if (isCancelledOrPending(row, sc)) internalExcluded.push(row);
+            else internalActive.push(row);
+          }
         } else {
           if (isCancelledOrPending(row, sc)) commercialExcluded.push(row);
           else commercialActive.push(row);
@@ -1103,18 +1106,18 @@
         tabKom.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2";
         tabKom.setAttribute("aria-selected", "false");
 
-        hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-amber-700">Internal</span> (tanpa margin)`;
-        kpiTitle.textContent = "Ringkasan Transaksi Internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN • Tanpa Margin)";
+        hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-amber-700">Internal (PO Vendor Only)</span> • Tanpa margin`;
+        kpiTitle.textContent = "Ringkasan Transaksi Internal • PO Vendor Only (Tanpa Margin)";
         kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3";
         cardPenjualan.classList.add("hidden");
         cardMargin.classList.add("hidden");
         boxPersentaseMargin.classList.add("hidden");
         donutExtraMetrics.className = "grid grid-cols-1 gap-2";
 
-        document.getElementById("titleTrendChart").textContent = "Tren HPP Internal per Bulan";
-        document.getElementById("subTrendChart").textContent = "Pergerakan HPP Exclude PPN transaksi internal (tanpa margin)";
-        document.getElementById("titleStatusPoBox").textContent = "Status PO Cust vs PO Vendor (Internal)";
-        document.getElementById("subStatusPoBox").textContent = "Dipisah karena tidak semua permintaan internal beli ke vendor (ada barang stok sendiri)";
+        document.getElementById("titleTrendChart").textContent = "Tren HPP Internal per Bulan (PO Vendor)";
+        document.getElementById("subTrendChart").textContent = "Pergerakan HPP Exclude PPN transaksi internal ber-PO Vendor (tanpa margin)";
+        document.getElementById("titleStatusPoBox").textContent = "Status PO Vendor (Internal)";
+        document.getElementById("subStatusPoBox").textContent = "Menampilkan transaksi internal yang memiliki Nomor PO Vendor (PO Vendor only)";
         document.getElementById("titleKategoriBox").textContent = "HPP per Kategori Barang (Internal)";
         document.getElementById("subKategoriBox").textContent = "Nominal HPP Exclude PPN tiap kategori barang internal (tanpa margin)";
         document.getElementById("titleUserBox").textContent = "Transaksi per User (Internal)";
@@ -1163,6 +1166,7 @@
       BPV_STATUS_ORDER.forEach(st => bpvMap.set(st, { label: st, value: 0, count: 0 }));
 
       rows.forEach(r => {
+        if (isInternal && (!sc.noPo || !hasValue(r[sc.noPo]))) return;
         const hasTxPayload =
           (sc.item && hasValue(r[sc.item])) ||
           (sc.noPo && hasValue(r[sc.noPo])) ||
@@ -1429,12 +1433,13 @@
       document.getElementById("badgeTotalPoVendor").textContent = `${formatNumber(allVendPoSet.size)} PO Vend`;
       document.getElementById("badgeVendorCoverage").textContent = `${formatNumber(externalBuyRowsCount)} baris punya PO Vend`;
 
-      const mode = state.poStatusMode || "CUST";
+      const tabCustEl = document.getElementById("tabPoCust");
+      const tabVendEl = document.getElementById("tabPoVendor");
+      tabCustEl.classList.toggle("hidden", isInternal);
+      const mode = isInternal ? "VENDOR" : (state.poStatusMode || "CUST");
       const activeStats = mode === "VENDOR" ? vendStatusStats : custStatusStats;
       const unitLabel = mode === "VENDOR" ? "PO Vend" : "PO Cust";
 
-      const tabCustEl = document.getElementById("tabPoCust");
-      const tabVendEl = document.getElementById("tabPoVendor");
       if (mode === "CUST") {
         tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition";
         tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
@@ -1698,6 +1703,7 @@
 
     function renderTransactionTable(rawRows, sc, isInternal) {
       const rows = (rawRows || []).filter(r =>
+        (!isInternal || (sc.noPo && hasValue(r[sc.noPo]))) && (
         (sc.item && hasValue(r[sc.item])) ||
         (sc.noPo && hasValue(r[sc.noPo])) ||
         (sc.noPr && hasValue(r[sc.noPr])) ||
@@ -1705,7 +1711,7 @@
         (sc.noSq && hasValue(r[sc.noSq])) ||
         getRowHppExclPpn(r, sc) !== 0 ||
         getRowPenjualanExclPpn(r, sc) !== 0
-      );
+      ));
       const thead = document.getElementById("theadTransactions");
       const tbody = document.getElementById("tbodyTransactions");
       const kwVal = document.getElementById("filterKeyword").value.trim();
