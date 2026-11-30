@@ -744,6 +744,10 @@
         for (let c = 0; c < headers.length; c++) {
           obj[headers[c]] = line[c] !== undefined ? String(line[c]).trim() : "";
         }
+        // Abaikan baris yang seluruh kolom utamanya kosong / tidak punya transaksi
+        const hasCoreData = ["KATEGORI", "CUSTOMER", "ITEM", "NO PO", "NO PR", "NO SO", "NO SQ", "TOTAL HARGA BELI", "TOTAL HARGA JUAL"]
+          .some(k => hasValue(obj[k]));
+        if (!hasCoreData) continue;
         out.push(obj);
       }
       return out;
@@ -1082,8 +1086,8 @@
         kEntry.jual += jual;
 
         const userName = sc.userProc && hasValue(r[sc.userProc])
-          ? String(r[sc.userProc]).trim().toUpperCase()
-          : "TANPA KATEGORI";
+          ? String(r[sc.userProc]).trim().toUpperCase().replace(/\s+/g, " ")
+          : ((sc.customer && hasValue(r[sc.customer])) ? String(r[sc.customer]).trim().toUpperCase() : "TANPA KATEGORI");
         if (!userMap.has(userName)) {
           userMap.set(userName, { name: userName, txCount: 0, poSet: new Set(), hpp: 0, jual: 0 });
         }
