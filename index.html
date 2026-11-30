@@ -829,7 +829,7 @@
         noPo: findCol(cols, [c => c === "NO PO", c => c.includes("NO PO") && !c.includes("CUSTOMER")]),
         noPoCust: findCol(cols, [c => c === "NO PO CUSTOMER"]),
         noSo: findCol(cols, [c => c === "NO SO"]),
-        noSq: findCol(cols, [c => c === "NO SQ", c => c.includes("NO SQ")]),
+        noSq: findCol(cols, [c => c === "NO SQ", c => c.includes("NO SQ") && !c.includes("UOM") && !c.includes("SATUAN")]),
         noBpv: findCol(cols, [c => c === "NO BPV", c => c.includes("NO BPV")]),
         item: findCol(cols, [c => c === "ITEM", c => c.includes("ITEM"), c => c.includes("BARANG") && !c.includes("KODE")]),
         qty: findCol(cols, [c => c === "QTY", c => c.includes("QTY")]),
