@@ -464,7 +464,7 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
           <div class="text-[11px] font-semibold text-slate-500">PR Internal</div>
           <div id="intTotalPr" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
@@ -477,16 +477,23 @@
           <div class="text-[11px] font-semibold text-slate-500">Nilai Beli Internal</div>
           <div id="intTotalBeli" class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">Rp 0</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">Sudah Diterima</div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
+          <div class="text-[11px] font-semibold text-emerald-800">Complete (Diterima)</div>
           <div id="intCompleteCount" class="text-lg font-extrabold text-emerald-700 mt-0.5">0</div>
+          <div id="intCompleteVal" class="text-[10px] font-semibold text-emerald-700/80 mt-0.5 truncate">Rp 0</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">Proses / Open</div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
+          <div class="text-[11px] font-semibold text-amber-800">Open (Proses)</div>
           <div id="intOpenCount" class="text-lg font-extrabold text-amber-700 mt-0.5">0</div>
+          <div id="intOpenVal" class="text-[10px] font-semibold text-amber-700/80 mt-0.5 truncate">Rp 0</div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">BPV Belum Done</div>
+        <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3">
+          <div class="text-[11px] font-semibold text-slate-700">Close (Cancel/Pending)</div>
+          <div id="intCloseCount" class="text-lg font-extrabold text-slate-700 mt-0.5">0</div>
+          <div id="intCloseVal" class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate">Rp 0</div>
+        </div>
+        <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-3">
+          <div class="text-[11px] font-semibold text-rose-800">BPV Belum Done</div>
           <div id="intPendingBpvCount" class="text-lg font-extrabold text-rose-700 mt-0.5">0</div>
         </div>
       </div>
@@ -1613,16 +1620,30 @@
       const poInt = new Set();
       let totalBeliInt = 0;
       let completeInt = 0;
+      let completeIntVal = 0;
       let openInt = 0;
+      let openIntVal = 0;
+      let closeInt = 0;
+      let closeIntVal = 0;
       let pendingBpvInt = 0;
 
       internalRows.forEach(r => {
         if (sc.noPr && hasValue(r[sc.noPr])) prInt.add(String(r[sc.noPr]).trim());
         if (sc.noPo && hasValue(r[sc.noPo])) poInt.add(String(r[sc.noPo]).trim());
-        totalBeliInt += getRowHppExclPpn(r, sc);
+        const beli = getRowHppExclPpn(r, sc);
+        totalBeliInt += beli;
 
-        if (classifyPoStatus(r, sc) === "COMPLETE") completeInt += 1;
-        else openInt += 1;
+        const stCat = classifyPoStatus(r, sc);
+        if (stCat === "COMPLETE") {
+          completeInt += 1;
+          completeIntVal += beli;
+        } else if (stCat === "CLOSE") {
+          closeInt += 1;
+          closeIntVal += beli;
+        } else {
+          openInt += 1;
+          openIntVal += beli;
+        }
 
         const bpvSt = classifyBpvStatus(r, sc);
         if (bpvSt !== "DONE") pendingBpvInt += 1;
@@ -1632,7 +1653,11 @@
       document.getElementById("intTotalPo").textContent = formatNumber(poInt.size);
       document.getElementById("intTotalBeli").textContent = formatRupiah(totalBeliInt);
       document.getElementById("intCompleteCount").textContent = formatNumber(completeInt);
+      document.getElementById("intCompleteVal").textContent = formatCompactRupiah(completeIntVal);
       document.getElementById("intOpenCount").textContent = formatNumber(openInt);
+      document.getElementById("intOpenVal").textContent = formatCompactRupiah(openIntVal);
+      document.getElementById("intCloseCount").textContent = formatNumber(closeInt);
+      document.getElementById("intCloseVal").textContent = formatCompactRupiah(closeIntVal);
       document.getElementById("intPendingBpvCount").textContent = formatNumber(pendingBpvInt);
 
       const thead = document.getElementById("theadInternal");
