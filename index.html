@@ -150,20 +150,40 @@
       </div>
     </section>
 
+    <!-- TAB SWITCHER: KOMERSIAL VS INTERNAL -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs" role="tablist" aria-label="Tab Jenis Transaksi">
+        <button id="tabMainKomersial" type="button" role="tab" aria-selected="true"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-2">
+          <span>Komersial</span>
+          <span id="badgeCountKomersial" class="px-2 py-0.5 text-[11px] rounded-full bg-white/20 text-white font-bold">0</span>
+        </button>
+        <button id="tabMainInternal" type="button" role="tab" aria-selected="false"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2">
+          <span>Internal</span>
+          <span id="badgeCountInternal" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+        </button>
+      </div>
+
+      <div id="tabModeHint" class="text-xs text-slate-500">
+        Menampilkan analisis <span class="font-semibold text-slate-700">Komersial</span> (termasuk analisis Margin Exclude PPN)
+      </div>
+    </div>
+
     <!-- KPI CARDS ROW -->
     <section class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <span id="kpiSectionTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">
           Ringkasan Komersial Eksternal (Non-Internal • Non-Cancel/Pending)
         </span>
         <span id="excludedInfoBadge" class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
-          0 baris Cancel/Pending dikecualikan dari margin
+          0 baris Cancel/Pending dikecualikan
         </span>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
-        <!-- 1. PO Cust (Sales) -->
-        <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
+      <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-3">
+        <!-- 1. PO Cust -->
+        <div id="cardPoCust" class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>PO Cust</span>
             <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">Sales</span>
@@ -172,17 +192,17 @@
           <div class="text-[11px] text-slate-400 mt-1">NO PO CUSTOMER unik</div>
         </div>
 
-        <!-- 2. PR (Procurement) -->
+        <!-- 2. PR -->
         <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Total PR</span>
             <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">Procurement</span>
           </div>
           <div id="kpiTotalPr" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Nomor PR unik (Komersial)</div>
+          <div class="text-[11px] text-slate-400 mt-1">Nomor PR unik</div>
         </div>
 
-        <!-- 3. PO Vendor (Purchasing) -->
+        <!-- 3. PO Vendor -->
         <div class="card-surface kpi-card p-4 border-t-2 border-t-indigo-500">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>PO Vendor</span>
@@ -202,8 +222,8 @@
           <div class="text-[11px] text-slate-400 mt-1">Total beli excl. PPN</div>
         </div>
 
-        <!-- 5. Penjualan -->
-        <div class="card-surface kpi-card p-4">
+        <!-- 5. Penjualan (Komersial saja) -->
+        <div id="cardPenjualan" class="card-surface kpi-card p-4">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Penjualan (Excl. PPN)</span>
             <span class="w-7 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] font-bold">JUAL</span>
@@ -219,11 +239,11 @@
             <span class="w-7 h-6 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center text-[10px] font-bold">OUT</span>
           </div>
           <div id="kpiOutstanding" class="text-base sm:text-lg font-extrabold text-rose-700 truncate">Rp 0</div>
-          <div id="subOutstandingRows" class="text-[11px] text-slate-400 mt-1">Nilai Sisa • 0 baris</div>
+          <div id="subOutstandingRows" class="text-[11px] text-slate-400 mt-1">Nilai Sisa HPP • 0 baris</div>
         </div>
 
-        <!-- 7. Margin Bersih -->
-        <div class="card-surface kpi-card p-4">
+        <!-- 7. Margin Bersih (Komersial saja) -->
+        <div id="cardMargin" class="card-surface kpi-card p-4">
           <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
             <span>Margin Bersih</span>
             <span class="w-7 h-6 rounded-md bg-violet-50 text-violet-600 flex items-center justify-center text-[10px] font-bold">%</span>
@@ -239,8 +259,8 @@
       <div class="card-surface p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Tren HPP & Penjualan Komersial per Bulan</h2>
-            <p class="text-xs text-slate-500">Pergerakan HPP & Penjualan Exclude PPN (non-internal, non-cancel/pending)</p>
+            <h2 id="titleTrendChart" class="text-base sm:text-lg font-bold text-slate-900">Tren HPP & Penjualan per Bulan</h2>
+            <p id="subTrendChart" class="text-xs text-slate-500">Pergerakan HPP & Penjualan Exclude PPN (non-cancel/pending)</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
             ● Trend
@@ -255,7 +275,7 @@
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">Realisasi vs Outstanding</h2>
-            <p class="text-xs text-slate-500">Komposisi HPP komersial yang sudah terealisasi vs outstanding</p>
+            <p class="text-xs text-slate-500">Komposisi HPP yang sudah terealisasi vs outstanding</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
             ● Progress
@@ -286,12 +306,12 @@
               <div id="pctOutstandingDonut" class="text-[11px] text-slate-500">0,0% dari total</div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div id="donutExtraMetrics" class="grid grid-cols-2 gap-2">
               <div class="rounded-xl border border-slate-200 bg-white p-2.5">
                 <div class="text-[10px] font-semibold text-slate-400">Progress Realisasi</div>
                 <div id="metricProgressRealisasi" class="text-sm font-extrabold text-slate-900 mt-0.5">0,00%</div>
               </div>
-              <div class="rounded-xl border border-slate-200 bg-white p-2.5">
+              <div id="boxPersentaseMargin" class="rounded-xl border border-slate-200 bg-white p-2.5">
                 <div class="text-[10px] font-semibold text-slate-400">Persentase Margin</div>
                 <div id="metricPersentaseMargin" class="text-sm font-extrabold text-blue-700 mt-0.5">0,00%</div>
               </div>
@@ -300,7 +320,7 @@
         </div>
 
         <div class="mt-3 pt-2.5 border-t border-slate-100 rounded-xl bg-slate-50 px-3.5 py-2 text-center">
-          <div class="text-[11px] text-slate-500 font-medium">Total HPP Komersial (Excl. PPN)</div>
+          <div class="text-[11px] text-slate-500 font-medium">Total HPP (Excl. PPN)</div>
           <div id="valTotalPembelianDonut" class="text-sm font-extrabold text-slate-900">Rp 0</div>
         </div>
       </div>
@@ -311,20 +331,19 @@
       <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Status PO Cust vs PO Vendor (Komersial)</h2>
-            <p class="text-xs text-slate-500">Dipisah karena tidak semua pesanan customer beli ke vendor (ada barang stok sendiri)</p>
+            <h2 id="titleStatusPoBox" class="text-base sm:text-lg font-bold text-slate-900">Status PO Cust vs PO Vendor</h2>
+            <p id="subStatusPoBox" class="text-xs text-slate-500">Dipisah karena tidak semua pesanan beli ke vendor (ada barang stok sendiri)</p>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0" role="tablist" aria-label="Mode Status PO">
             <button id="tabPoCust" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition">
-              PO Cust (Sales)
+              PO Cust
             </button>
             <button id="tabPoVendor" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
-              PO Vendor (Beli Luar)
+              PO Vendor
             </button>
           </div>
         </div>
 
-        <!-- Ringkasan perbandingan cepat PO Cust vs PO Vendor -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div class="rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 flex items-center justify-between gap-2">
             <div>
@@ -332,7 +351,7 @@
               <div id="badgeTotalPoCust" class="text-sm font-extrabold text-slate-900">0 PO Cust</div>
             </div>
             <div id="badgeStockNote" class="text-[10px] font-semibold text-sky-700 text-right">
-              0 tanpa PO Vend (Stok)
+              0 baris tanpa PO Vend
             </div>
           </div>
           <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-2 flex items-center justify-between gap-2">
@@ -341,7 +360,7 @@
               <div id="badgeTotalPoVendor" class="text-sm font-extrabold text-slate-900">0 PO Vend</div>
             </div>
             <div id="badgeVendorCoverage" class="text-[10px] font-semibold text-indigo-700 text-right">
-              0 item beli ke luar
+              0 baris punya PO Vend
             </div>
           </div>
         </div>
@@ -404,8 +423,8 @@
       <div class="card-surface p-4 sm:p-5 lg:col-span-6 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">HPP & Margin per Kategori Barang (Komersial)</h2>
-            <p class="text-xs text-slate-500">Nominal HPP Exclude PPN dan margin tiap kategori barang komersial</p>
+            <h2 id="titleKategoriBox" class="text-base sm:text-lg font-bold text-slate-900">HPP & Margin per Kategori Barang</h2>
+            <p id="subKategoriBox" class="text-xs text-slate-500">Nominal HPP Exclude PPN dan margin tiap kategori barang</p>
           </div>
           <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
             ● Category
@@ -415,7 +434,7 @@
         <div id="kategoriBarList" class="space-y-3.5 my-auto py-1"></div>
 
         <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-400">
-          <span>Kontribusi HPP komersial per kategori barang</span>
+          <span id="kategoriFooterLabel">Kontribusi HPP per kategori barang</span>
           <span id="kategoriTotalLabel" class="font-semibold text-slate-600">Rp 0</span>
         </div>
       </div>
@@ -425,8 +444,8 @@
     <section class="card-surface p-4 sm:p-5 space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Transaksi per User (Komersial)</h2>
-          <p class="text-xs text-slate-500">Distribusi jumlah transaksi, PO Cust (Sales), PR (Procurement), PO Vendor (Purchasing), nilai HPP, dan margin per KATEGORI</p>
+          <h2 id="titleUserBox" class="text-base sm:text-lg font-bold text-slate-900">Transaksi per User</h2>
+          <p id="subUserBox" class="text-xs text-slate-500">Distribusi jumlah transaksi, PO Cust, PR, PO Vendor, dan nilai HPP per KATEGORI</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 shrink-0">
           ● Per User
@@ -450,7 +469,7 @@
     <section class="card-surface p-4 sm:p-5 space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Outstanding Berdasarkan Status BPV (Komersial)</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Outstanding Berdasarkan Status BPV</h2>
           <p class="text-xs text-slate-500">Monitoring pengajuan pembayaran (BELUM BPV → CREATED → HUTANG N+30 → SENT TO AP → DONE)</p>
         </div>
         <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
@@ -467,78 +486,17 @@
       </div>
 
       <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-400">
-        <span>Seluruh outstanding komersial terbagi berdasarkan tahapan pengajuan pembayaran (STATUS BPV).</span>
+        <span>Seluruh outstanding terbagi berdasarkan tahapan pengajuan pembayaran (STATUS BPV).</span>
         <span id="bpvTotalOutstandingLabel" class="font-semibold text-slate-600">Total Outstanding: Rp 0</span>
       </div>
     </section>
 
-    <!-- SECTION TRANSAKSI INTERNAL TERPISAH -->
-    <section class="card-surface p-4 sm:p-5 space-y-4 border-l-4 border-l-amber-500">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Monitoring Transaksi Internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN)</h2>
-            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-              Terpisah dari Margin
-            </span>
-          </div>
-          <p class="text-xs text-slate-500 mt-0.5">
-            Dipisahkan dari metrik komersial utama untuk memantau progres PR, PO, BPV, dan penerimaan barang internal
-          </p>
-        </div>
-        <span id="internalRowCount" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full w-fit">
-          0 baris internal
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">PR Internal</div>
-          <div id="intTotalPr" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">PO Internal</div>
-          <div id="intTotalPo" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-500">Nilai Beli Internal</div>
-          <div id="intTotalBeli" class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">Rp 0</div>
-        </div>
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
-          <div class="text-[11px] font-semibold text-emerald-800">Complete (Diterima)</div>
-          <div id="intCompleteCount" class="text-lg font-extrabold text-emerald-700 mt-0.5">0</div>
-          <div id="intCompleteVal" class="text-[10px] font-semibold text-emerald-700/80 mt-0.5 truncate">Rp 0</div>
-        </div>
-        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
-          <div class="text-[11px] font-semibold text-amber-800">Open (Proses)</div>
-          <div id="intOpenCount" class="text-lg font-extrabold text-amber-700 mt-0.5">0</div>
-          <div id="intOpenVal" class="text-[10px] font-semibold text-amber-700/80 mt-0.5 truncate">Rp 0</div>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-100/70 p-3">
-          <div class="text-[11px] font-semibold text-slate-700">Close (Cancel/Pending)</div>
-          <div id="intCloseCount" class="text-lg font-extrabold text-slate-700 mt-0.5">0</div>
-          <div id="intCloseVal" class="text-[10px] font-semibold text-slate-500 mt-0.5 truncate">Rp 0</div>
-        </div>
-        <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-3">
-          <div class="text-[11px] font-semibold text-rose-800">BPV Belum Done</div>
-          <div id="intPendingBpvCount" class="text-lg font-extrabold text-rose-700 mt-0.5">0</div>
-        </div>
-      </div>
-
-      <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl max-h-[300px]">
-        <table class="min-w-full text-left text-xs border-collapse">
-          <thead id="theadInternal" class="bg-amber-50/80 text-slate-700 font-semibold sticky top-0 z-10"></thead>
-          <tbody id="tbodyInternal" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- TRANSACTION TABLE & CSV EXPORT (KOMERSIAL) -->
+    <!-- TRANSACTION TABLE & CSV EXPORT -->
     <section class="card-surface p-4 sm:p-5 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Detail Transaksi Komersial Eksternal</h2>
-          <p class="text-xs text-slate-500">Menampilkan HPP Exclude PPN, Penjualan Exclude PPN, Margin, dan status realisasi</p>
+          <h2 id="titleDetailTable" class="text-base sm:text-lg font-bold text-slate-900">Detail Transaksi Komersial Eksternal</h2>
+          <p id="subDetailTable" class="text-xs text-slate-500">Menampilkan HPP Exclude PPN, Penjualan Exclude PPN, Margin, dan status realisasi</p>
         </div>
         <span id="tableRowCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">
           0 baris ditampilkan
@@ -556,6 +514,7 @@
     </section>
 
   </div>
+
 
   <script>
     const SHEET_ID = "18isSUeBYGiM2xuhV8QsXP57_AOotJ07vu1dvd5i62GI";
@@ -585,10 +544,12 @@
     const state = {
       rfqRows: [],
       orderRows: [],
+      activeTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       filteredCommercialActive: [],
       filteredCommercialExcluded: [],
-      filteredInternal: [],
-      poStatusMode: "CUST",
+      filteredInternalActive: [],
+      filteredInternalExcluded: [],
+      poStatusMode: "CUST", // "CUST" | "VENDOR"
       charts: {}
     };
 
@@ -621,7 +582,6 @@
       if (!hasValue(val)) return null;
       const raw = String(val).trim();
 
-      // Format YYYY-MM-DD atau YYYY/MM/DD
       const iso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (iso) {
         const yr = Number(iso[1]);
@@ -632,7 +592,6 @@
         return Number.isNaN(dt.getTime()) ? null : dt;
       }
 
-      // Format DD-MM-YYYY / DD/MM/YYYY atau DD-MM-YY / DD/MM/YY
       const dmy = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
       if (dmy) {
         const p1 = Number(dmy[1]);
@@ -642,7 +601,6 @@
 
         let day = p1;
         let monthIdx = p2 - 1;
-        // Jika format sheet US (MM/DD/YYYY) dimana bulan > 12 tetapi hari <= 12
         if (p2 > 12 && p1 >= 1 && p1 <= 12) {
           monthIdx = p1 - 1;
           day = p2;
@@ -652,25 +610,15 @@
         return Number.isNaN(dt.getTime()) ? null : dt;
       }
 
-      // Format tanggal Indonesia seperti "9 Juli 2026" atau "09 Jul 2026"
       const indoMatch = raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{2,4})$/);
       if (indoMatch) {
         const day = Number(indoMatch[1]);
         const monStr = indoMatch[2].toLowerCase();
         const yr = indoMatch[3].length === 2 ? Number("20" + indoMatch[3]) : Number(indoMatch[3]);
         const monthMap = {
-          jan: 0, januari: 0,
-          feb: 1, februari: 1,
-          mar: 2, maret: 2,
-          apr: 3, april: 3,
-          mei: 4, may: 4,
-          jun: 5, juni: 5,
-          jul: 6, juli: 6,
-          agu: 7, ags: 7, agustus: 7,
-          sep: 8, september: 8,
-          okt: 9, oct: 9, oktober: 9,
-          nov: 10, november: 10,
-          des: 11, dec: 11, desember: 11
+          jan: 0, januari: 0, feb: 1, februari: 1, mar: 2, maret: 2, apr: 3, april: 3,
+          mei: 4, may: 4, jun: 5, juni: 5, jul: 6, juli: 6, agu: 7, ags: 7, agustus: 7,
+          sep: 8, september: 8, okt: 9, oct: 9, oktober: 9, nov: 10, november: 10, des: 11, dec: 11, desember: 11
         };
         if (Object.prototype.hasOwnProperty.call(monthMap, monStr) && yr >= 2015 && yr <= 2035 && day >= 1 && day <= 31) {
           const dt = new Date(yr, monthMap[monStr], day);
@@ -678,24 +626,14 @@
         }
       }
 
-      // Format DD-BulanSingkat tanpa tahun (mis. "03-Agus", "3-Agust", "27-Juli") -> asumsi tahun 2026
       const shortIndoMatch = raw.match(/^(\d{1,2})[-/\s]+([A-Za-z]+)$/);
       if (shortIndoMatch) {
         const day = Number(shortIndoMatch[1]);
         const monStr = shortIndoMatch[2].toLowerCase();
         const monthMap = {
-          jan: 0, januari: 0,
-          feb: 1, februari: 1,
-          mar: 2, maret: 2,
-          apr: 3, april: 3,
-          mei: 4, may: 4,
-          jun: 5, juni: 5,
-          jul: 6, juli: 6,
-          agu: 7, agus: 7, agust: 7, ags: 7, agustus: 7,
-          sep: 8, sept: 8, september: 8,
-          okt: 9, oct: 9, oktober: 9,
-          nov: 10, november: 10,
-          des: 11, dec: 11, desember: 11
+          jan: 0, januari: 0, feb: 1, februari: 1, mar: 2, maret: 2, apr: 3, april: 3,
+          mei: 4, may: 4, jun: 5, juni: 5, jul: 6, juli: 6, agu: 7, agus: 7, agust: 7, ags: 7, agustus: 7,
+          sep: 8, sept: 8, september: 8, okt: 9, oct: 9, oktober: 9, nov: 10, november: 10, des: 11, dec: 11, desember: 11
         };
         if (Object.prototype.hasOwnProperty.call(monthMap, monStr) && day >= 1 && day <= 31) {
           const dt = new Date(2026, monthMap[monStr], day);
@@ -829,7 +767,6 @@
         for (let c = 0; c < headers.length; c++) {
           obj[headers[c]] = line[c] !== undefined ? String(line[c]).trim() : "";
         }
-        // Abaikan baris yang seluruh kolom utamanya kosong / tidak punya transaksi
         const hasCoreData = ["KATEGORI", "CUSTOMER", "ITEM", "NO PO", "NO PR", "NO SO", "NO SQ", "TOTAL HARGA BELI", "TOTAL HARGA JUAL"]
           .some(k => hasValue(obj[k]));
         if (!hasCoreData) continue;
@@ -928,7 +865,6 @@
       const cust = sc.customer ? String(row[sc.customer] || "").toUpperCase().trim() : "";
       const combined = ` ${kat} ${cust} `;
 
-      // Kecualikan SIBIMATECH / SIBIMA TECH / SIBIMA TECHNOLOGY / SIBIMA BERKARYA TEKNOLOGI dari internal
       const isSibimaTech =
         kat === "SIBIMATECH" ||
         kat === "SIBIMA TECH" ||
@@ -988,15 +924,12 @@
 
     function classifyPoStatus(row, sc) {
       const st = sc.status ? String(row[sc.status] || "").toUpperCase().trim() : "";
-      // 1. Cancel dan Pending -> CLOSE
       if (st.includes("CANCEL") || st.includes("BATAL") || st.includes("PENDING") || st.includes("HOLD") || st === "CLOSE") {
         return "CLOSE";
       }
-      // 2. Sudah diterima -> COMPLETE
       if (st.includes("SUDAH DITERIMA") || st.includes("COMPLETE") || st.includes("DONE") || st.includes("SELESAI")) {
         return "COMPLETE";
       }
-      // 3. Belum diproses, Sudah PO, Menunggu pembayaran, Dalam pengiriman (atau kosong) -> OPEN
       return "OPEN";
     }
 
@@ -1034,10 +967,9 @@
 
       const monthKeys = new Set();
       const kats = new Set();
-      const vends = new Set();
       const users = new Set();
-
       const vendorGroups = new Map();
+
       state.orderRows.forEach(r => {
         const dt = getRowDate(r, sc);
         if (dt) monthKeys.add(getMonthKey(dt));
@@ -1051,7 +983,6 @@
             } else {
               const g = vendorGroups.get(normKey);
               g.count += 1;
-              // Pilih penulisan yang lebih rapi/lengkap jika jumlahnya sama atau lebih sering muncul
               if (rawV.length > g.label.length && g.count <= 2) g.label = rawV;
             }
           }
@@ -1105,29 +1036,92 @@
           const custTxt = sc.customer ? String(row[sc.customer] || "").toLowerCase() : "";
           const katTxt = sc.kategoriSegmen ? String(row[sc.kategoriSegmen] || "").toLowerCase() : "";
           const hay = `${Object.values(row).join(" ")} ${itemTxt} ${custTxt} ${katTxt}`.toLowerCase();
-          const allMatch = tokens.every(tok => hay.includes(tok));
-          if (!allMatch) return false;
+          if (!tokens.every(tok => hay.includes(tok))) return false;
         }
         return true;
       });
 
       const commercialActive = [];
       const commercialExcluded = [];
-      const internalRows = [];
+      const internalActive = [];
+      const internalExcluded = [];
 
       matching.forEach(row => {
         if (isInternalTransaction(row, sc)) {
-          internalRows.push(row);
-        } else if (isCancelledOrPending(row, sc)) {
-          commercialExcluded.push(row);
+          if (isCancelledOrPending(row, sc)) internalExcluded.push(row);
+          else internalActive.push(row);
         } else {
-          commercialActive.push(row);
+          if (isCancelledOrPending(row, sc)) commercialExcluded.push(row);
+          else commercialActive.push(row);
         }
       });
 
       state.filteredCommercialActive = commercialActive;
       state.filteredCommercialExcluded = commercialExcluded;
-      state.filteredInternal = internalRows;
+      state.filteredInternalActive = internalActive;
+      state.filteredInternalExcluded = internalExcluded;
+    }
+
+    function syncTabChrome(isInternal) {
+      const tabKom = document.getElementById("tabMainKomersial");
+      const tabInt = document.getElementById("tabMainInternal");
+      const hint = document.getElementById("tabModeHint");
+      const kpiTitle = document.getElementById("kpiSectionTitle");
+      const kpiGrid = document.getElementById("kpiGrid");
+      const cardPenjualan = document.getElementById("cardPenjualan");
+      const cardMargin = document.getElementById("cardMargin");
+      const boxPersentaseMargin = document.getElementById("boxPersentaseMargin");
+      const donutExtraMetrics = document.getElementById("donutExtraMetrics");
+
+      if (!isInternal) {
+        tabKom.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-2";
+        tabKom.setAttribute("aria-selected", "true");
+        tabInt.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2";
+        tabInt.setAttribute("aria-selected", "false");
+
+        hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-blue-700">Komersial</span> (termasuk Margin Exclude PPN)`;
+        kpiTitle.textContent = "Ringkasan Komersial Eksternal (Non-Internal • Non-Cancel/Pending)";
+        kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3";
+        cardPenjualan.classList.remove("hidden");
+        cardMargin.classList.remove("hidden");
+        boxPersentaseMargin.classList.remove("hidden");
+        donutExtraMetrics.className = "grid grid-cols-2 gap-2";
+
+        document.getElementById("titleTrendChart").textContent = "Tren HPP & Penjualan per Bulan (Komersial)";
+        document.getElementById("subTrendChart").textContent = "Pergerakan HPP & Penjualan Exclude PPN (non-cancel/pending)";
+        document.getElementById("titleStatusPoBox").textContent = "Status PO Cust vs PO Vendor (Komersial)";
+        document.getElementById("subStatusPoBox").textContent = "Dipisah karena tidak semua pesanan beli ke vendor (ada barang stok sendiri)";
+        document.getElementById("titleKategoriBox").textContent = "HPP & Margin per Kategori Barang (Komersial)";
+        document.getElementById("subKategoriBox").textContent = "Nominal HPP Exclude PPN dan margin tiap kategori barang";
+        document.getElementById("titleUserBox").textContent = "Transaksi per User (Komersial)";
+        document.getElementById("subUserBox").textContent = "Distribusi jumlah transaksi, PO Cust, PR, PO Vendor, nilai HPP & margin per KATEGORI";
+        document.getElementById("titleDetailTable").textContent = "Detail Transaksi Komersial Eksternal";
+        document.getElementById("subDetailTable").textContent = "Menampilkan HPP Exclude PPN, Penjualan Exclude PPN, Margin, dan status realisasi";
+      } else {
+        tabInt.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-xs transition flex items-center gap-2";
+        tabInt.setAttribute("aria-selected", "true");
+        tabKom.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2";
+        tabKom.setAttribute("aria-selected", "false");
+
+        hint.innerHTML = `Menampilkan analisis <span class="font-semibold text-amber-700">Internal</span> (tanpa margin)`;
+        kpiTitle.textContent = "Ringkasan Transaksi Internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN • Tanpa Margin)";
+        kpiGrid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3";
+        cardPenjualan.classList.add("hidden");
+        cardMargin.classList.add("hidden");
+        boxPersentaseMargin.classList.add("hidden");
+        donutExtraMetrics.className = "grid grid-cols-1 gap-2";
+
+        document.getElementById("titleTrendChart").textContent = "Tren HPP Internal per Bulan";
+        document.getElementById("subTrendChart").textContent = "Pergerakan HPP Exclude PPN transaksi internal (tanpa margin)";
+        document.getElementById("titleStatusPoBox").textContent = "Status PO Cust vs PO Vendor (Internal)";
+        document.getElementById("subStatusPoBox").textContent = "Dipisah karena tidak semua permintaan internal beli ke vendor (ada barang stok sendiri)";
+        document.getElementById("titleKategoriBox").textContent = "HPP per Kategori Barang (Internal)";
+        document.getElementById("subKategoriBox").textContent = "Nominal HPP Exclude PPN tiap kategori barang internal (tanpa margin)";
+        document.getElementById("titleUserBox").textContent = "Transaksi per User (Internal)";
+        document.getElementById("subUserBox").textContent = "Distribusi jumlah transaksi, PO Cust, PR, PO Vendor, dan nilai HPP per KATEGORI (tanpa margin)";
+        document.getElementById("titleDetailTable").textContent = "Detail Transaksi Internal";
+        document.getElementById("subDetailTable").textContent = "Menampilkan HPP Exclude PPN dan status realisasi transaksi internal (tanpa margin)";
+      }
     }
 
     function upsertChart(key, canvasId, config) {
@@ -1140,15 +1134,19 @@
 
     function renderDashboard() {
       applyFilters();
-      const rows = state.filteredCommercialActive;
-      const excludedRows = state.filteredCommercialExcluded;
-      const internalRows = state.filteredInternal;
+      const isInternal = state.activeTab === "INTERNAL";
+      syncTabChrome(isInternal);
+
+      const rows = isInternal ? state.filteredInternalActive : state.filteredCommercialActive;
+      const excludedRows = isInternal ? state.filteredInternalExcluded : state.filteredCommercialExcluded;
       const sc = getOrderSchema(state.orderRows);
 
+      document.getElementById("badgeCountKomersial").textContent = formatNumber(state.filteredCommercialActive.length);
+      document.getElementById("badgeCountInternal").textContent = formatNumber(state.filteredInternalActive.length);
       document.getElementById("syncCounts").textContent =
-        `${formatNumber(rows.length)} komersial aktif • ${formatNumber(internalRows.length)} internal`;
+        `${formatNumber(state.filteredCommercialActive.length)} komersial • ${formatNumber(state.filteredInternalActive.length)} internal`;
       document.getElementById("excludedInfoBadge").textContent =
-        `${formatNumber(excludedRows.length)} baris Cancel/Pending dikecualikan dari margin`;
+        `${formatNumber(excludedRows.length)} baris Cancel/Pending dikecualikan`;
 
       const prSet = new Set();
       const poVendorSet = new Set();
@@ -1159,12 +1157,6 @@
       let outRowCount = 0;
 
       const monthTrendMap = new Map();
-      const poStats = {
-        COMPLETE: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() },
-        OPEN: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() },
-        CLOSE: { count: 0, value: 0, jual: 0, poVend: new Set(), poCust: new Set() }
-      };
-
       const katMap = new Map();
       const userMap = new Map();
       const bpvMap = new Map();
@@ -1186,7 +1178,7 @@
         if (sc.noPoCust && hasValue(r[sc.noPoCust])) poCustSet.add(String(r[sc.noPoCust]).trim());
 
         const hpp = getRowHppExclPpn(r, sc);
-        const jual = getRowPenjualanExclPpn(r, sc);
+        const jual = isInternal ? 0 : getRowPenjualanExclPpn(r, sc);
         totalHppExcl += hpp;
         totalPenjualanExcl += jual;
 
@@ -1197,15 +1189,6 @@
           const mEntry = monthTrendMap.get(mk);
           mEntry.hpp += hpp;
           mEntry.jual += jual;
-        }
-
-        const poClass = classifyPoStatus(r, sc);
-        if (poStats[poClass]) {
-          poStats[poClass].count += 1;
-          poStats[poClass].value += hpp;
-          poStats[poClass].jual += jual;
-          if (sc.noPo && hasValue(r[sc.noPo])) poStats[poClass].poVend.add(String(r[sc.noPo]).trim());
-          if (sc.noPoCust && hasValue(r[sc.noPoCust])) poStats[poClass].poCust.add(String(r[sc.noPoCust]).trim());
         }
 
         const katName = sc.kategoriBarang && hasValue(r[sc.kategoriBarang])
@@ -1263,24 +1246,38 @@
       document.getElementById("kpiTotalPr").textContent = formatNumber(prSet.size);
       document.getElementById("kpiTotalPoVendor").textContent = formatNumber(poVendorSet.size);
       document.getElementById("kpiTotalPembelian").textContent = formatRupiah(totalHppExcl);
-      document.getElementById("kpiTotalPenjualan").textContent = formatRupiah(totalPenjualanExcl);
       document.getElementById("kpiOutstanding").textContent = formatRupiah(totalOut);
       document.getElementById("subOutstandingRows").textContent = `Nilai Sisa HPP • ${formatNumber(outRowCount)} baris`;
-      document.getElementById("kpiMargin").textContent = formatRupiah(margin);
-      document.getElementById("kpiMargin").className =
-        `text-base sm:text-lg font-extrabold truncate ${margin >= 0 ? "text-blue-700" : "text-rose-700"}`;
-      document.getElementById("subMarginPct").textContent = `${marginPct.toFixed(2).replace(".", ",")}% dari penjualan excl. PPN`;
 
+      if (!isInternal) {
+        document.getElementById("kpiTotalPenjualan").textContent = formatRupiah(totalPenjualanExcl);
+        document.getElementById("kpiMargin").textContent = formatRupiah(margin);
+        document.getElementById("kpiMargin").className =
+          `text-base sm:text-lg font-extrabold truncate ${margin >= 0 ? "text-blue-700" : "text-rose-700"}`;
+        document.getElementById("subMarginPct").textContent = `${marginPct.toFixed(2).replace(".", ",")}% dari penjualan excl. PPN`;
+      }
+
+      // Trend chart
       const sortedMonths = [...monthTrendMap.keys()].sort();
       const trendLabels = sortedMonths.length ? sortedMonths.map(getMonthLabel) : ["Belum Ada Tanggal"];
       const trendHpp = sortedMonths.length ? sortedMonths.map(k => monthTrendMap.get(k).hpp) : [0];
       const trendJual = sortedMonths.length ? sortedMonths.map(k => monthTrendMap.get(k).jual) : [0];
 
-      upsertChart("trenBulan", "chartTrenBulan", {
-        type: "line",
-        data: {
-          labels: trendLabels,
-          datasets: [
+      const trendDatasets = isInternal
+        ? [{
+            label: "HPP Internal (Excl. PPN)",
+            data: trendHpp,
+            borderColor: "#d97706",
+            backgroundColor: "rgba(245, 158, 11, 0.12)",
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: "#ffffff",
+            pointBorderColor: "#d97706",
+            pointBorderWidth: 2
+          }]
+        : [
             {
               label: "Penjualan (Excl. PPN)",
               data: trendJual,
@@ -1307,43 +1304,38 @@
               pointBorderColor: "#1d4ed8",
               pointBorderWidth: 2
             }
-          ]
-        },
+          ];
+
+      upsertChart("trenBulan", "chartTrenBulan", {
+        type: "line",
+        data: { labels: trendLabels, datasets: trendDatasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
             legend: { position: "top", labels: { boxWidth: 10, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` ${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
-              }
-            }
+            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}` } }
           },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: "#64748b", font: { size: 11 } }
-            },
+            x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 11 } } },
             y: {
               beginAtZero: true,
               grid: { color: "#f1f5f9" },
-              ticks: {
-                color: "#64748b",
-                font: { size: 11 },
-                callback: v => formatCompactRupiah(v)
-              }
+              ticks: { color: "#64748b", font: { size: 11 }, callback: v => formatCompactRupiah(v) }
             }
           }
         }
       });
 
+      // Realisasi vs Outstanding donut
       document.getElementById("valRealisasi").textContent = formatRupiah(realisasi);
       document.getElementById("pctRealisasi").textContent = `${progressRealisasiPct.toFixed(1).replace(".", ",")}% dari total HPP`;
       document.getElementById("valOutstandingDonut").textContent = formatRupiah(totalOut);
       document.getElementById("pctOutstandingDonut").textContent = `${outPct.toFixed(1).replace(".", ",")}% dari total HPP`;
       document.getElementById("metricProgressRealisasi").textContent = `${progressRealisasiPct.toFixed(2).replace(".", ",")}%`;
-      document.getElementById("metricPersentaseMargin").textContent = `${marginPct.toFixed(2).replace(".", ",")}%`;
+      if (!isInternal) {
+        document.getElementById("metricPersentaseMargin").textContent = `${marginPct.toFixed(2).replace(".", ",")}%`;
+      }
       document.getElementById("valTotalPembelianDonut").textContent = formatRupiah(totalHppExcl);
 
       upsertChart("realisasiDonut", "chartRealisasiDonut", {
@@ -1363,15 +1355,12 @@
           cutout: "72%",
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` ${ctx.label}: ${formatRupiah(ctx.parsed)}`
-              }
-            }
+            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${formatRupiah(ctx.parsed)}` } }
           }
         }
       });
 
+      // Status PO Cust vs PO Vendor (separated)
       const custStatusStats = {
         COMPLETE: { count: 0, value: 0, jual: 0, poSet: new Set() },
         OPEN: { count: 0, value: 0, jual: 0, poSet: new Set() },
@@ -1399,7 +1388,7 @@
         if (!hasTxPayload) return;
 
         const hpp = getRowHppExclPpn(r, sc);
-        const jual = getRowPenjualanExclPpn(r, sc);
+        const jual = isInternal ? 0 : getRowPenjualanExclPpn(r, sc);
         const stBucket = isExcl ? "CLOSE" : classifyPoStatus(r, sc);
         const hasCustPo = sc.noPoCust && hasValue(r[sc.noPoCust]);
         const hasVendPo = sc.noPo && hasValue(r[sc.noPo]);
@@ -1446,20 +1435,18 @@
 
       const tabCustEl = document.getElementById("tabPoCust");
       const tabVendEl = document.getElementById("tabPoVendor");
-      if (tabCustEl && tabVendEl) {
-        if (mode === "CUST") {
-          tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition";
-          tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
-        } else {
-          tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-2xs transition";
-          tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
-        }
+      if (mode === "CUST") {
+        tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-2xs transition";
+        tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+      } else {
+        tabVendEl.className = "px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-2xs transition";
+        tabCustEl.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
       }
 
       const uniqueTotalActive = mode === "VENDOR" ? allVendPoSet.size : allCustPoSet.size;
       const totalActiveRows = (activeStats.COMPLETE.count + activeStats.OPEN.count + activeStats.CLOSE.count) || 1;
       document.getElementById("centerTotalPo").textContent = `${formatNumber(uniqueTotalActive)} ${unitLabel}`;
-      document.getElementById("centerSubPo").textContent = mode === "VENDOR" ? "PO Vendor Unik (Beli Luar)" : "PO Customer Unik (Penjualan)";
+      document.getElementById("centerSubPo").textContent = mode === "VENDOR" ? "PO Vendor Unik (Beli Luar)" : "PO Customer Unik";
 
       const compPct = ((activeStats.COMPLETE.count / totalActiveRows) * 100).toFixed(1).replace(".", ",");
       const openPct = ((activeStats.OPEN.count / totalActiveRows) * 100).toFixed(1).replace(".", ",");
@@ -1467,15 +1454,18 @@
 
       document.getElementById("subPoComplete").textContent = `${formatNumber(activeStats.COMPLETE.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.COMPLETE.count)} baris (${compPct}%)`;
       document.getElementById("valPoComplete").textContent = formatRupiah(activeStats.COMPLETE.value);
-      document.getElementById("jualPoComplete").textContent = `Jual: ${formatRupiah(activeStats.COMPLETE.jual)}`;
+      document.getElementById("jualPoComplete").textContent = isInternal ? "" : `Jual: ${formatRupiah(activeStats.COMPLETE.jual)}`;
+      document.getElementById("jualPoComplete").classList.toggle("hidden", isInternal);
 
       document.getElementById("subPoOpen").textContent = `${formatNumber(activeStats.OPEN.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.OPEN.count)} baris (${openPct}%)`;
       document.getElementById("valPoOpen").textContent = formatRupiah(activeStats.OPEN.value);
-      document.getElementById("jualPoOpen").textContent = `Jual: ${formatRupiah(activeStats.OPEN.jual)}`;
+      document.getElementById("jualPoOpen").textContent = isInternal ? "" : `Jual: ${formatRupiah(activeStats.OPEN.jual)}`;
+      document.getElementById("jualPoOpen").classList.toggle("hidden", isInternal);
 
       document.getElementById("subPoClose").textContent = `${formatNumber(activeStats.CLOSE.poSet.size)} ${unitLabel} • ${formatNumber(activeStats.CLOSE.count)} baris (${closePct}%)`;
       document.getElementById("valPoClose").textContent = formatRupiah(activeStats.CLOSE.value);
-      document.getElementById("jualPoClose").textContent = `Jual: ${formatRupiah(activeStats.CLOSE.jual)}`;
+      document.getElementById("jualPoClose").textContent = isInternal ? "" : `Jual: ${formatRupiah(activeStats.CLOSE.jual)}`;
+      document.getElementById("jualPoClose").classList.toggle("hidden", isInternal);
 
       upsertChart("statusPo", "chartStatusPo", {
         type: "doughnut",
@@ -1510,26 +1500,29 @@
         }
       });
 
+      // Kategori Barang
       const katSorted = [...katMap.entries()].sort((a, b) => b[1].hpp - a[1].hpp);
       const barColors = ["#1d4ed8", "#10b981", "#7c3aed", "#f59e0b", "#0ea5e9", "#ec4899", "#14b8a6", "#f43f5e"];
       const katListEl = document.getElementById("kategoriBarList");
       document.getElementById("kategoriTotalLabel").textContent = formatRupiah(totalHppExcl);
 
       if (katSorted.length === 0) {
-        katListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Tidak ada data kategori barang komersial.</div>`;
+        katListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">Tidak ada data kategori barang.</div>`;
       } else {
         katListEl.innerHTML = katSorted.slice(0, 8).map(([name, obj], idx) => {
           const sharePct = totalHppExcl > 0 ? (obj.hpp / totalHppExcl) * 100 : 0;
           const catMargin = obj.jual - obj.hpp;
           const catMarginPct = obj.jual > 0 ? (catMargin / obj.jual) * 100 : 0;
           const color = barColors[idx % barColors.length];
+          const marginBadge = isInternal
+            ? `<span class="text-slate-400 font-semibold">(${sharePct.toFixed(1).replace(".", ",")}%)</span>`
+            : `<span class="text-blue-600 font-semibold">(Margin ${catMarginPct.toFixed(1).replace(".", ",")}%)</span>`;
           return `
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs gap-2">
                 <span class="font-bold text-slate-800 truncate">${escapeHtml(name)}</span>
                 <span class="font-bold text-slate-700 shrink-0">
-                  ${formatRupiah(obj.hpp)}
-                  <span class="text-blue-600 font-semibold">(Margin ${catMarginPct.toFixed(1).replace(".", ",")}%)</span>
+                  ${formatRupiah(obj.hpp)} ${marginBadge}
                 </span>
               </div>
               <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
@@ -1540,6 +1533,7 @@
         }).join("");
       }
 
+      // BPV chart & cards
       const bpvEntries = [...bpvMap.values()];
       const bpvLabels = bpvEntries.map(x => x.label);
       const bpvValues = bpvEntries.map(x => x.value);
@@ -1571,21 +1565,13 @@
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` ${formatRupiah(ctx.parsed.x)}`
-              }
-            }
+            tooltip: { callbacks: { label: ctx => ` ${formatRupiah(ctx.parsed.x)}` } }
           },
           scales: {
             x: {
               beginAtZero: true,
               grid: { color: "#f1f5f9" },
-              ticks: {
-                color: "#64748b",
-                font: { size: 11 },
-                callback: v => formatCompactRupiah(v)
-              }
+              ticks: { color: "#64748b", font: { size: 11 }, callback: v => formatCompactRupiah(v) }
             },
             y: {
               grid: { display: false },
@@ -1595,8 +1581,7 @@
         }
       });
 
-      const bpvGridEl = document.getElementById("bpvCardsGrid");
-      bpvGridEl.innerHTML = bpvEntries.map(item => {
+      document.getElementById("bpvCardsGrid").innerHTML = bpvEntries.map(item => {
         const share = totalOut > 0 ? (item.value / totalOut) * 100 : 0;
         const dotColor = bpvPalette[item.label] || "#2563eb";
         return `
@@ -1615,6 +1600,7 @@
 
       document.getElementById("bpvTotalOutstandingLabel").textContent = `Total Outstanding: ${formatRupiah(totalOut)}`;
 
+      // Per User chart & cards
       const userSorted = [...userMap.values()].sort((a, b) => b.txCount - a.txCount || b.hpp - a.hpp);
       const userColors = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316"];
       const userLabels = userSorted.length ? userSorted.map(u => u.name) : ["Belum Ada Data User"];
@@ -1653,12 +1639,7 @@
             x: {
               beginAtZero: true,
               grid: { color: "#f1f5f9" },
-              ticks: {
-                color: "#64748b",
-                font: { size: 11 },
-                precision: 0,
-                callback: v => formatNumber(v)
-              }
+              ticks: { color: "#64748b", font: { size: 11 }, precision: 0, callback: v => formatNumber(v) }
             },
             y: {
               grid: { display: false },
@@ -1669,15 +1650,18 @@
       });
 
       const userCardsEl = document.getElementById("userTxCardsGrid");
-      const totalTxCommercial = [...userMap.values()].reduce((acc, u) => acc + u.txCount, 0);
+      const totalTx = [...userMap.values()].reduce((acc, u) => acc + u.txCount, 0);
       if (!userSorted.length) {
-        userCardsEl.innerHTML = `<div class="col-span-2 text-xs text-slate-400 text-center py-6">Tidak ada transaksi komersial per user.</div>`;
+        userCardsEl.innerHTML = `<div class="col-span-2 text-xs text-slate-400 text-center py-6">Tidak ada transaksi per user.</div>`;
       } else {
         userCardsEl.innerHTML = userSorted.map((u, idx) => {
-          const shareTx = totalTxCommercial > 0 ? (u.txCount / totalTxCommercial) * 100 : 0;
+          const shareTx = totalTx > 0 ? (u.txCount / totalTx) * 100 : 0;
           const dotCol = userColors[idx % userColors.length];
           const uMargin = u.jual - u.hpp;
           const uMarginPct = u.jual > 0 ? (uMargin / u.jual) * 100 : 0;
+          const finLine = isInternal
+            ? `HPP: ${formatCompactRupiah(u.hpp)}`
+            : `HPP: ${formatCompactRupiah(u.hpp)} • Mrg ${uMarginPct.toFixed(1).replace(".", ",")}%`;
           return `
             <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
               <div class="flex items-center justify-between gap-1.5 text-xs font-bold text-slate-800">
@@ -1694,7 +1678,7 @@
                 ${formatNumber(u.poCustSet.size)} PO Cust • ${formatNumber(u.prSet.size)} PR • ${formatNumber(u.poVendorSet.size)} PO Vendor
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 truncate">
-                HPP: ${formatCompactRupiah(u.hpp)} • Mrg ${uMarginPct.toFixed(1).replace(".", ",")}%
+                ${finLine}
               </div>
             </div>
           `;
@@ -1702,93 +1686,17 @@
       }
 
       document.getElementById("userColSourceLabel").textContent = sc.userProc
-        ? `Sumber kolom: ${sc.userProc} (singkatan nama customer: ASRI, OLI, OLR, dll.)`
-        : "Kolom KATEGORI belum ditemukan di sheet (menampilkan TANPA KATEGORI)";
+        ? `Sumber kolom: ${sc.userProc}`
+        : "Kolom KATEGORI belum ditemukan di sheet";
       document.getElementById("userTxSummaryLabel").textContent =
-        `${formatNumber(userSorted.length)} User • ${formatNumber(totalTxCommercial)} Transaksi`;
+        `${formatNumber(userSorted.length)} User • ${formatNumber(totalTx)} Transaksi`;
 
       const selectedStPo = document.getElementById("filterStatusPo").value;
       const tableRowsToShow = selectedStPo === "CLOSE" ? excludedRows : rows;
-      renderInternalSection(internalRows, sc);
-      renderTransactionTable(tableRowsToShow, sc);
+      renderTransactionTable(tableRowsToShow, sc, isInternal);
     }
 
-    function renderInternalSection(internalRows, sc) {
-      document.getElementById("internalRowCount").textContent = `${formatNumber(internalRows.length)} baris internal`;
-
-      const prInt = new Set();
-      const poInt = new Set();
-      let totalBeliInt = 0;
-      let completeInt = 0;
-      let completeIntVal = 0;
-      let openInt = 0;
-      let openIntVal = 0;
-      let closeInt = 0;
-      let closeIntVal = 0;
-      let pendingBpvInt = 0;
-
-      internalRows.forEach(r => {
-        if (sc.noPr && hasValue(r[sc.noPr])) prInt.add(String(r[sc.noPr]).trim());
-        if (sc.noPo && hasValue(r[sc.noPo])) poInt.add(String(r[sc.noPo]).trim());
-        const beli = getRowHppExclPpn(r, sc);
-        totalBeliInt += beli;
-
-        const stCat = classifyPoStatus(r, sc);
-        if (stCat === "COMPLETE") {
-          completeInt += 1;
-          completeIntVal += beli;
-        } else if (stCat === "CLOSE") {
-          closeInt += 1;
-          closeIntVal += beli;
-        } else {
-          openInt += 1;
-          openIntVal += beli;
-        }
-
-        const bpvSt = classifyBpvStatus(r, sc);
-        if (bpvSt !== "DONE") pendingBpvInt += 1;
-      });
-
-      document.getElementById("intTotalPr").textContent = formatNumber(prInt.size);
-      document.getElementById("intTotalPo").textContent = formatNumber(poInt.size);
-      document.getElementById("intTotalBeli").textContent = formatRupiah(totalBeliInt);
-      document.getElementById("intCompleteCount").textContent = formatNumber(completeInt);
-      document.getElementById("intCompleteVal").textContent = formatCompactRupiah(completeIntVal);
-      document.getElementById("intOpenCount").textContent = formatNumber(openInt);
-      document.getElementById("intOpenVal").textContent = formatCompactRupiah(openIntVal);
-      document.getElementById("intCloseCount").textContent = formatNumber(closeInt);
-      document.getElementById("intCloseVal").textContent = formatCompactRupiah(closeIntVal);
-      document.getElementById("intPendingBpvCount").textContent = formatNumber(pendingBpvInt);
-
-      const thead = document.getElementById("theadInternal");
-      const tbody = document.getElementById("tbodyInternal");
-
-      if (!internalRows.length) {
-        thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td class="px-4 py-6 text-center text-slate-400">Tidak ada transaksi internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN) pada filter saat ini.</td></tr>`;
-        return;
-      }
-
-      const cols = [
-        sc.date, sc.kategoriSegmen, sc.customer, sc.kategoriBarang, sc.noPr, sc.noPo,
-        sc.tglBpv, sc.statusBpv, sc.vendor, sc.item, sc.qty,
-        sc.hppExcl, sc.status
-      ].filter(Boolean);
-
-      thead.innerHTML = `<tr>${cols.map(c => `<th class="px-3 py-2.5 border-b whitespace-nowrap">${escapeHtml(c)}</th>`).join("")}</tr>`;
-      tbody.innerHTML = internalRows.slice(0, 150).map(r => {
-        const cells = cols.map(c => {
-          let val = r[c];
-          const u = String(c).toUpperCase();
-          if (u.startsWith("TGL") || u.includes("TANGGAL")) val = formatTanggalIndo(val);
-          else if (c === sc.hppExcl) val = formatRupiah(getRowHppExclPpn(r, sc));
-          return `<td class="px-3 py-2 max-w-[230px] truncate" title="${escapeHtml(val)}">${escapeHtml(hasValue(val) ? val : "-")}</td>`;
-        }).join("");
-        return `<tr class="hover:bg-amber-50/40">${cells}</tr>`;
-      }).join("");
-    }
-
-    function renderTransactionTable(rawRows, sc) {
+    function renderTransactionTable(rawRows, sc, isInternal) {
       const rows = (rawRows || []).filter(r =>
         (sc.item && hasValue(r[sc.item])) ||
         (sc.noPo && hasValue(r[sc.noPo])) ||
@@ -1820,7 +1728,7 @@
             <span class="font-bold">Hasil Pencarian "${escapeHtml(kwVal)}":</span>
             <span>${formatNumber(rows.length)} transaksi ditemukan</span>
             <span class="mx-1.5">•</span>
-            <span class="font-semibold">Pembeli / Customer:</span> ${escapeHtml(buyerListText)}
+            <span class="font-semibold">Unit / Customer:</span> ${escapeHtml(buyerListText)}
           </div>
           <div class="text-[11px] font-semibold text-blue-700 shrink-0">${formatNumber(itemsMatched.size)} variasi item</div>
         `;
@@ -1835,20 +1743,27 @@
 
       if (!rows.length) {
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td class="px-4 py-8 text-center text-slate-400">Tidak ada data transaksi komersial sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="px-4 py-8 text-center text-slate-400">Tidak ada data transaksi sesuai filter.</td></tr>`;
         return;
       }
 
       const baseCols = [
         sc.date, sc.kategoriSegmen, sc.customer, sc.kategoriBarang, sc.noPr, sc.noPo, sc.noSq,
         sc.tglBpv, sc.statusBpv, sc.vendor, sc.item, sc.qty,
-        sc.hppExcl, sc.jualExcl
+        sc.hppExcl,
+        isInternal ? null : sc.jualExcl
       ].filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx);
+
+      const extraHeaders = isInternal
+        ? []
+        : [
+            `<th class="px-3 py-2.5 border-b whitespace-nowrap text-blue-700">MARGIN (EXCL. PPN)</th>`,
+            `<th class="px-3 py-2.5 border-b whitespace-nowrap text-blue-700">MARGIN %</th>`
+          ];
 
       const headerHtml = [
         ...baseCols.map(c => `<th class="px-3 py-2.5 border-b whitespace-nowrap">${escapeHtml(c === "KATEGORI (1)" ? "KATEGORI BARANG" : c)}</th>`),
-        `<th class="px-3 py-2.5 border-b whitespace-nowrap text-blue-700">MARGIN (EXCL. PPN)</th>`,
-        `<th class="px-3 py-2.5 border-b whitespace-nowrap text-blue-700">MARGIN %</th>`,
+        ...extraHeaders,
         sc.status ? `<th class="px-3 py-2.5 border-b whitespace-nowrap">${escapeHtml(sc.status)}</th>` : ""
       ].join("");
 
@@ -1856,7 +1771,7 @@
 
       tbody.innerHTML = rows.slice(0, 250).map(r => {
         const hpp = getRowHppExclPpn(r, sc);
-        const jual = getRowPenjualanExclPpn(r, sc);
+        const jual = isInternal ? 0 : getRowPenjualanExclPpn(r, sc);
         const mrg = jual - hpp;
         const mrgPct = jual > 0 ? (mrg / jual) * 100 : 0;
 
@@ -1867,14 +1782,17 @@
             val = formatTanggalIndo(val);
           } else if (c === sc.hppExcl) {
             val = formatRupiah(hpp);
-          } else if (c === sc.jualExcl) {
+          } else if (!isInternal && c === sc.jualExcl) {
             val = formatRupiah(jual);
           }
           return `<td class="px-3 py-2 max-w-[240px] truncate" title="${escapeHtml(val)}">${escapeHtml(hasValue(val) ? val : "-")}</td>`;
         });
 
-        cells.push(`<td class="px-3 py-2 font-bold whitespace-nowrap ${mrg >= 0 ? "text-blue-700" : "text-rose-700"}">${formatRupiah(mrg)}</td>`);
-        cells.push(`<td class="px-3 py-2 font-semibold whitespace-nowrap text-slate-600">${mrgPct.toFixed(2).replace(".", ",")}%</td>`);
+        if (!isInternal) {
+          cells.push(`<td class="px-3 py-2 font-bold whitespace-nowrap ${mrg >= 0 ? "text-blue-700" : "text-rose-700"}">${formatRupiah(mrg)}</td>`);
+          cells.push(`<td class="px-3 py-2 font-semibold whitespace-nowrap text-slate-600">${mrgPct.toFixed(2).replace(".", ",")}%</td>`);
+        }
+
         if (sc.status) {
           const stVal = r[sc.status];
           cells.push(`<td class="px-3 py-2 max-w-[180px] truncate">${escapeHtml(hasValue(stVal) ? stVal : "-")}</td>`);
@@ -1936,13 +1854,18 @@
     }
 
     function exportFilteredCsv() {
-      const rows = state.filteredCommercialActive;
+      const isInternal = state.activeTab === "INTERNAL";
+      const rows = isInternal ? state.filteredInternalActive : state.filteredCommercialActive;
       const sc = getOrderSchema(state.orderRows);
       if (!rows || !rows.length) {
-        showStatusBanner("Tidak ada data komersial terfilter untuk diekspor.", "warn");
+        showStatusBanner(`Tidak ada data ${isInternal ? "internal" : "komersial"} terfilter untuk diekspor.`, "warn");
         return;
       }
-      const headers = [...Object.keys(rows[0]), "MARGIN_EXCL_PPN", "MARGIN_PCT"];
+
+      const headers = isInternal
+        ? Object.keys(rows[0])
+        : [...Object.keys(rows[0]), "MARGIN_EXCL_PPN", "MARGIN_PCT"];
+
       const lines = [
         headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(","),
         ...rows.map(r => {
@@ -1950,26 +1873,38 @@
           const jual = getRowPenjualanExclPpn(r, sc);
           const mrg = jual - hpp;
           const mrgPct = jual > 0 ? ((mrg / jual) * 100).toFixed(2) + "%" : "0.00%";
-          const enriched = { ...r, MARGIN_EXCL_PPN: Math.round(mrg), MARGIN_PCT: mrgPct };
+          const enriched = isInternal
+            ? { ...r }
+            : { ...r, MARGIN_EXCL_PPN: Math.round(mrg), MARGIN_PCT: mrgPct };
           return headers.map(h => `"${String(enriched[h] ?? "").replace(/"/g, '""')}"`).join(",");
         })
       ];
+
       const csvContent = "\uFEFF" + lines.join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "SIBIMA_Purchasing_Komersial_Terfilter.csv";
+      a.download = isInternal ? "SIBIMA_Purchasing_Internal_Terfilter.csv" : "SIBIMA_Purchasing_Komersial_Terfilter.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showStatusBanner("Berhasil mengekspor data komersial terfilter ke CSV.", "success");
+      showStatusBanner(`Berhasil mengekspor data ${isInternal ? "internal" : "komersial"} terfilter ke CSV.`, "success");
     }
 
     ["filterPeriode", "filterKategori", "filterVendor", "filterUser", "filterStatusPo", "filterKeyword"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderDashboard);
       document.getElementById(id).addEventListener("change", renderDashboard);
+    });
+
+    document.getElementById("tabMainKomersial").addEventListener("click", () => {
+      state.activeTab = "KOMERSIAL";
+      renderDashboard();
+    });
+    document.getElementById("tabMainInternal").addEventListener("click", () => {
+      state.activeTab = "INTERNAL";
+      renderDashboard();
     });
 
     document.getElementById("btnResetFilters").addEventListener("click", () => {
