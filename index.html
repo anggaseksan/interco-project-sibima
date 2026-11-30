@@ -572,6 +572,19 @@
       return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
+    
+    function isLikelyUomValue(val) {
+      if (!hasValue(val)) return false;
+      const u = String(val).trim().toUpperCase();
+      const commonUoms = new Set([
+        "PCS", "PC", "PACK", "PAK", "RIM", "REAM", "BOX", "ROLL", "ROL",
+        "UNIT", "SET", "BOTOL", "BTL", "KALENG", "KLG", "DRUM", "JERIGEN",
+        "PAIL", "KG", "GRAM", "GR", "LITER", "LTR", "L", "METER", "M",
+        "CM", "MM", "SHEET", "LBR", "LEMBAR", "DUS", "KARTON", "CTN", "SAK", "ZAK", "BAG"
+      ]);
+      return commonUoms.has(u);
+    }
+
     function hasValue(val) {
       if (val === null || val === undefined) return false;
       const s = String(val).trim().toUpperCase();
@@ -829,7 +842,12 @@
         noPo: findCol(cols, [c => c === "NO PO", c => c.includes("NO PO") && !c.includes("CUSTOMER")]),
         noPoCust: findCol(cols, [c => c === "NO PO CUSTOMER"]),
         noSo: findCol(cols, [c => c === "NO SO"]),
-        noSq: findCol(cols, [c => c === "NO SQ", c => c.includes("NO SQ") && !c.includes("UOM") && !c.includes("SATUAN")]),
+        noSq: (() => {
+          const exact = findCol(cols, [c => c === "NO SQ"]);
+          if (exact) return exact;
+          const byName = findCol(cols, [c => (c.includes("NO SQ") || c.includes("SQ NO") || c.includes("QUOTATION")) && !c.includes("UOM") && !c.includes("SATUAN")]);
+          return byName || null;
+        })(),
         noBpv: findCol(cols, [c => c === "NO BPV", c => c.includes("NO BPV")]),
         item: findCol(cols, [c => c === "ITEM", c => c.includes("ITEM"), c => c.includes("BARANG") && !c.includes("KODE")]),
         qty: findCol(cols, [c => c === "QTY", c => c.includes("QTY")]),
@@ -1798,6 +1816,9 @@
 
         const cells = baseCols.map(c => {
           let val = r[c];
+          if (c === sc.noSq && isLikelyUomValue(val)) {
+            val = "-";
+          }
           const u = String(c).toUpperCase();
           if (u.startsWith("TGL") || u.includes("TANGGAL")) {
             val = formatTanggalIndo(val);
