@@ -425,7 +425,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Monitoring Transaksi Internal (GA SIBIMA, AMIN, GA AMIIN)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Monitoring Transaksi Internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN)</h2>
             <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">
               Terpisah dari Margin
             </span>
@@ -505,8 +505,8 @@
       order: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=467075902`
     };
     const AUTO_REFRESH_MS = 60000;
-    const INTERNAL_KEYWORDS = ["GA SIBIMA", "AMIN", "GA AMIIN", "GA AMIN", "INTERNAL"];
-    const BPV_STATUS_ORDER = ["BELUM BPV", "CREATED", "HUTANG N+30", "SENT TO AP", "DONE"];
+    const INTERNAL_KEYWORDS = ["SIBIMA", "GA SIBIMA", "AMIN", "AMIIN", "GA AMIIN", "GA AMIN", "INTERNAL"];
+    const BPV_STATUS_ORDER = ["TIDAK BPV", "BELUM BPV", "CREATED", "HUTANG N+30", "SENT TO AP", "DONE"];
 
     const SAMPLE_RFQ_ROWS = [
       { "TANGGAL RFQ": "2026-07-09", "KATEGORI": "PROYEK", "KATEGORI (1)": "ELEKTRONIK", "CUSTOMER": "PT. ASRI KARYA LESTARI", "ITEM PERMINTAAN": "UPS Rackmount 3000VA", "QTY": 2, "STATUS": "COMPLETE", "NO SQ": "SIBSQ26070001" }
@@ -614,6 +614,31 @@
         };
         if (Object.prototype.hasOwnProperty.call(monthMap, monStr) && yr >= 2015 && yr <= 2035 && day >= 1 && day <= 31) {
           const dt = new Date(yr, monthMap[monStr], day);
+          return Number.isNaN(dt.getTime()) ? null : dt;
+        }
+      }
+
+      // Format DD-BulanSingkat tanpa tahun (mis. "03-Agus", "3-Agust", "27-Juli") -> asumsi tahun 2026
+      const shortIndoMatch = raw.match(/^(\d{1,2})[-/\s]+([A-Za-z]+)$/);
+      if (shortIndoMatch) {
+        const day = Number(shortIndoMatch[1]);
+        const monStr = shortIndoMatch[2].toLowerCase();
+        const monthMap = {
+          jan: 0, januari: 0,
+          feb: 1, februari: 1,
+          mar: 2, maret: 2,
+          apr: 3, april: 3,
+          mei: 4, may: 4,
+          jun: 5, juni: 5,
+          jul: 6, juli: 6,
+          agu: 7, agus: 7, agust: 7, ags: 7, agustus: 7,
+          sep: 8, sept: 8, september: 8,
+          okt: 9, oct: 9, oktober: 9,
+          nov: 10, november: 10,
+          des: 11, dec: 11, desember: 11
+        };
+        if (Object.prototype.hasOwnProperty.call(monthMap, monStr) && day >= 1 && day <= 31) {
+          const dt = new Date(2026, monthMap[monStr], day);
           return Number.isNaN(dt.getTime()) ? null : dt;
         }
       }
@@ -842,9 +867,38 @@
       const kat = sc.kategoriSegmen ? String(row[sc.kategoriSegmen] || "").toUpperCase().trim() : "";
       const cust = sc.customer ? String(row[sc.customer] || "").toUpperCase().trim() : "";
       const combined = ` ${kat} ${cust} `;
+
+      // Kecualikan SIBIMATECH / SIBIMA TECH / SIBIMA TECHNOLOGY / SIBIMA BERKARYA TEKNOLOGI dari internal
+      const isSibimaTech =
+        kat === "SIBIMATECH" ||
+        kat === "SIBIMA TECH" ||
+        cust.includes("SIBIMATECH") ||
+        cust.includes("SIBIMA TECHNOLOGY") ||
+        cust.includes("SIBIMA BERKARYA TEKNOLOGI");
+      if (isSibimaTech) return false;
+
+      if (kat === "SIBIMA" || kat === "GA SIBIMA" || kat === "AMIN" || kat === "AMIIN" || kat === "GA AMIN" || kat === "GA AMIIN" || kat === "INTERNAL") {
+        return true;
+      }
+
       return INTERNAL_KEYWORDS.some(kw => {
-        if (kw === "AMIN") {
-          return combined.includes(" AMIN ") || combined.includes("GA AMIN") || combined.includes("GA AMIIN");
+        if (kw === "SIBIMA") {
+          return (
+            combined.includes(" SIBIMA ") ||
+            cust.includes("PT. SIBIMA BERKARYA MANDIRI") ||
+            cust.includes("PT SIBIMA BERKARYA MANDIRI") ||
+            cust.includes("PT. SIBIMA KARYA MANDIRI") ||
+            cust.includes("PT SIBIMA KARYA MANDIRI")
+          );
+        }
+        if (kw === "AMIN" || kw === "AMIIN") {
+          return (
+            combined.includes(" AMIN ") ||
+            combined.includes(" AMIIN ") ||
+            combined.includes("GA AMIN") ||
+            combined.includes("GA AMIIN") ||
+            cust.includes("AGRO MINA INTI NUSANTARA")
+          );
         }
         return combined.includes(kw);
       });
@@ -898,6 +952,7 @@
       if (!rawVal) {
         return hasTglBpv ? "CREATED" : "BELUM BPV";
       }
+      if (rawVal.includes("TIDAK BPV") || rawVal.includes("NO BPV")) return "TIDAK BPV";
       if (rawVal.includes("BELUM BPV")) return "BELUM BPV";
       if (rawVal.includes("CREATED")) return "CREATED";
       if (rawVal.includes("HUTANG")) return "HUTANG N+30";
@@ -1316,6 +1371,7 @@
       const bpvLabels = bpvEntries.map(x => x.label);
       const bpvValues = bpvEntries.map(x => x.value);
       const bpvPalette = {
+        "TIDAK BPV": "#cbd5e1",
         "BELUM BPV": "#94a3b8",
         "CREATED": "#64748b",
         "HUTANG N+30": "#f87171",
@@ -1513,7 +1569,7 @@
 
       if (!internalRows.length) {
         thead.innerHTML = "";
-        tbody.innerHTML = `<tr><td class="px-4 py-6 text-center text-slate-400">Tidak ada transaksi internal (GA SIBIMA, AMIN, GA AMIIN) pada filter saat ini.</td></tr>`;
+        tbody.innerHTML = `<tr><td class="px-4 py-6 text-center text-slate-400">Tidak ada transaksi internal (SIBIMA, GA SIBIMA, AMIN, GA AMIN) pada filter saat ini.</td></tr>`;
         return;
       }
 
