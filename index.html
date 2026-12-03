@@ -45,9 +45,42 @@
     }
   </style>
 </head>
-<body class="min-h-screen overflow-x-hidden">
+<body class="min-h-screen overflow-x-hidden bg-[#f3f6fb]">
 
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- SLIM LEFT SIDEBAR -->
+    <aside class="w-full md:w-[76px] bg-[#0b2545] text-white flex md:flex-col items-center justify-between md:justify-start px-4 py-2.5 md:py-5 gap-3 md:gap-5 shrink-0 md:sticky md:top-0 md:h-screen z-30 shadow-lg">
+      <!-- Brand / Cart Icon -->
+      <div class="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center shadow-md shrink-0" title="SIBIMA Dashboard">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+
+      <!-- Menu Items -->
+      <nav class="flex md:flex-col items-center gap-2.5 md:gap-3" aria-label="Menu Utama">
+        <button id="navBtnOrder" type="button" title="MASTER ORDER"
+          class="group relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center transition shadow-md">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="text-[9px] font-bold mt-0.5 tracking-tight">ORDER</span>
+        </button>
+
+        <button id="navBtnRfq" type="button" title="MASTER RFQ"
+          class="group relative w-12 h-12 rounded-2xl text-slate-300 hover:bg-white/10 hover:text-white flex flex-col items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span class="text-[9px] font-bold mt-0.5 tracking-tight">RFQ</span>
+          <span id="navRfqOpenBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 min-w-0">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
     <!-- TOP HEADER -->
     <header class="card-surface p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -96,6 +129,8 @@
       <button id="btnCloseStatus" type="button" class="font-bold px-1.5 py-0.5 rounded hover:bg-black/5">✕</button>
     </div>
 
+    <!-- ==================== VIEW: MASTER ORDER ==================== -->
+    <div id="viewMasterOrder" class="space-y-5">
     <!-- HORIZONTAL FILTER BAR -->
     <section class="card-surface p-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
@@ -513,7 +548,167 @@
         </table>
       </div>
     </section>
+    </div>
+    <!-- ==================== END VIEW: MASTER ORDER ==================== -->
 
+    <!-- ==================== VIEW: MASTER RFQ ==================== -->
+    <div id="viewMasterRfq" class="hidden space-y-5">
+      <!-- RFQ FILTER BAR -->
+      <section class="card-surface p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label for="rfqFilterPeriode" class="block text-[11px] font-semibold text-slate-500 mb-1">Periode Bulan RFQ</label>
+            <select id="rfqFilterPeriode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Periode</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterKategori" class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Barang</label>
+            <select id="rfqFilterKategori" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterCustomer" class="block text-[11px] font-semibold text-slate-500 mb-1">Customer</label>
+            <select id="rfqFilterCustomer" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterStatus" class="block text-[11px] font-semibold text-slate-500 mb-1">Status Funnel RFQ</label>
+            <select id="rfqFilterStatus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+              <option value="CONVERTED">Converted to Order (Win)</option>
+              <option value="QUOTED">Quoted (Sudah SQ, Belum Order)</option>
+              <option value="OPEN">Open (Belum SQ)</option>
+              <option value="CANCEL">Cancel / Loss</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterKeyword" class="block text-[11px] font-semibold text-slate-500 mb-1">Pencarian Kata Kunci</label>
+            <input id="rfqFilterKeyword" type="text" placeholder="Cari NO SQ, Customer, Item..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex items-end">
+            <button id="btnRfqResetFilters" type="button" class="w-full rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-3 py-2 transition">
+              ↻ Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RFQ KPI CARDS -->
+      <section class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Ringkasan Funnel MASTER RFQ &amp; Konversi ke MASTER ORDER
+          </span>
+          <span id="rfqSyncBadge" class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+            0 total baris RFQ
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-blue-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Total RFQ Masuk</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold">RFQ</span>
+            </div>
+            <div id="kpiRfqTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Total permintaan masuk</div>
+          </div>
+
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Sudah SQ (Quoted)</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">SQ</span>
+            </div>
+            <div id="kpiRfqQuoted" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+            <div id="subRfqQuoted" class="text-[11px] text-slate-400 mt-1">0,0% dari total RFQ</div>
+          </div>
+
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Converted to Order</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">WIN</span>
+            </div>
+            <div id="kpiRfqConverted" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0</div>
+            <div id="subRfqWinRate" class="text-[11px] text-slate-400 mt-1">Win Rate: 0,0%</div>
+          </div>
+
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-amber-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Open / Belum SQ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">OPEN</span>
+            </div>
+            <div id="kpiRfqOpen" class="text-xl sm:text-2xl font-extrabold text-amber-700">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Perlu follow-up penawaran</div>
+          </div>
+
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-violet-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Total Nilai Penawaran</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[10px] font-bold">RP</span>
+            </div>
+            <div id="kpiRfqNilaiPenawaran" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
+            <div id="subRfqNilaiConverted" class="text-[11px] text-slate-400 mt-1">Win: Rp 0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RFQ CHARTS ROW -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="card-surface p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Tren RFQ &amp; Nilai Penawaran per Bulan</h2>
+              <p class="text-xs text-slate-500">Jumlah permintaan RFQ masuk dan nilai penawaran bulanan</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">● Trend RFQ</span>
+          </div>
+          <div class="chart-box h-[260px] sm:h-[290px]">
+            <canvas id="chartRfqTrend"></canvas>
+          </div>
+        </div>
+
+        <div class="card-surface p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Komposisi Status Funnel RFQ</h2>
+              <p class="text-xs text-slate-500">Keterhubungan NO SQ di MASTER RFQ dengan MASTER ORDER</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">● Funnel</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
+            <div class="sm:col-span-5 chart-box h-[190px] flex items-center justify-center">
+              <canvas id="chartRfqFunnel"></canvas>
+            </div>
+            <div id="rfqFunnelLegend" class="sm:col-span-7 space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RFQ TABLE -->
+      <section class="card-surface p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ &amp; Link ke Order</h2>
+            <p class="text-xs text-slate-500">Klik badge <span class="font-semibold text-emerald-700">Converted</span> untuk langsung melihat transaksi terkait di MASTER ORDER</p>
+          </div>
+          <span id="rfqTableRowCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">0 baris ditampilkan</span>
+        </div>
+
+        <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl max-h-[450px]">
+          <table class="min-w-full text-left text-xs border-collapse">
+            <thead id="theadRfq" class="bg-slate-100 text-slate-700 font-semibold sticky top-0 z-10"></thead>
+            <tbody id="tbodyRfq" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <!-- ==================== END VIEW: MASTER RFQ ==================== -->
+
+      </div>
+    </div>
   </div>
 
 
@@ -541,10 +736,13 @@
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
     const BULAN_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const MMM_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     const state = {
+      activeMainView: "ORDER", // "ORDER" | "RFQ"
       rfqRows: [],
       orderRows: [],
+      filteredRfqRows: [],
       activeTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       filteredCommercialActive: [],
       filteredCommercialExcluded: [],
@@ -693,9 +891,11 @@
       const raw = String(val).trim();
       const dt = parseDateSafe(raw);
       if (dt) {
-        return `${dt.getDate()} ${BULAN_ID[dt.getMonth()]} ${dt.getFullYear()}`;
+        const dd = String(dt.getDate()).padStart(2, "0");
+        const mmm = MMM_EN_SHORT[dt.getMonth()];
+        const yyyy = dt.getFullYear();
+        return `${dd} ${mmm} ${yyyy}`;
       }
-      if (BULAN_ID.some(b => raw.includes(b))) return raw;
       return raw;
     }
 
@@ -2059,11 +2259,17 @@
         document.getElementById("syncTimestamp").textContent = `${formatTanggalIndo(now)}, ${hh}.${mm}.${ss} WIB`;
 
         populateFilters();
+        populateRfqFilters();
         renderDashboard();
+        renderRfqDashboard();
       }
     }
 
     function exportFilteredCsv() {
+      if (state.activeMainView === "RFQ") {
+        exportRfqCsv();
+        return;
+      }
       const isInternal = state.activeTab === "INTERNAL";
       const rows = isInternal ? state.filteredInternalActive : state.filteredCommercialActive;
       const sc = getOrderSchema(state.orderRows);
@@ -2162,6 +2368,395 @@
 
     loadDashboardData(false);
     setInterval(() => loadDashboardData(false), AUTO_REFRESH_MS);
+
+    // ==================== MASTER RFQ LOGIC ====================
+    function switchMainView(viewName) {
+      state.activeMainView = viewName === "RFQ" ? "RFQ" : "ORDER";
+      const isRfq = state.activeMainView === "RFQ";
+
+      document.getElementById("viewMasterOrder").classList.toggle("hidden", isRfq);
+      document.getElementById("viewMasterRfq").classList.toggle("hidden", !isRfq);
+
+      const btnOrder = document.getElementById("navBtnOrder");
+      const btnRfq = document.getElementById("navBtnRfq");
+      if (isRfq) {
+        btnRfq.className = "group relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center transition shadow-md";
+        btnOrder.className = "group relative w-12 h-12 rounded-2xl text-slate-300 hover:bg-white/10 hover:text-white flex flex-col items-center justify-center transition";
+      } else {
+        btnOrder.className = "group relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center transition shadow-md";
+        btnRfq.className = "group relative w-12 h-12 rounded-2xl text-slate-300 hover:bg-white/10 hover:text-white flex flex-col items-center justify-center transition";
+      }
+
+      if (isRfq) renderRfqDashboard();
+      else renderDashboard();
+    }
+
+    function getRfqSchema(rows) {
+      const cols = rows.length ? Object.keys(rows[0]) : [];
+      const katSegmen = findCol(cols, [c => c === "KATEGORI"]);
+      const katBarang = findCol(cols, [c => c === "KATEGORI (1)", c => c.includes("KATEGORI BARANG")]) || katSegmen;
+      return {
+        date: findCol(cols, [c => c === "TANGGAL RFQ", c => c === "TGL RFQ", c => c.includes("TANGGAL"), c => c.startsWith("TGL")]),
+        kategoriSegmen: katSegmen,
+        kategoriBarang: katBarang,
+        customer: findCol(cols, [c => c === "CUSTOMER", c => c.includes("CUSTOMER") && !c.includes("PIC")]),
+        item: findCol(cols, [c => c === "ITEM PERMINTAAN", c => c === "ITEM", c => c.includes("ITEM"), c => c.includes("BARANG")]),
+        qty: findCol(cols, [c => c === "QTY", c => c.includes("QTY")]),
+        noSq: findCol(cols, [c => c === "NO SQ", c => c.includes("NO SQ"), c => c.includes("QUOTATION")]),
+        status: findCol(cols, [c => c === "STATUS", c => c.includes("STATUS")]),
+        nilaiPenawaran: findCol(cols, [
+          c => c === "NILAI PENAWARAN",
+          c => c.includes("NILAI PENAWARAN"),
+          c => c.includes("TOTAL PENAWARAN"),
+          c => c.includes("HARGA PENAWARAN"),
+          c => c.includes("PENAWARAN"),
+          c => c.includes("TOTAL HARGA JUAL"),
+          c => c.includes("ESTIMASI")
+        ])
+      };
+    }
+
+    function buildOrderSqMap() {
+      const sc = getOrderSchema(state.orderRows);
+      const map = new Map();
+      if (!sc.noSq) return map;
+      state.orderRows.forEach(r => {
+        const sq = hasValue(r[sc.noSq]) ? String(r[sc.noSq]).trim().toUpperCase() : "";
+        if (!sq || isLikelyUomValue(sq)) return;
+        if (!map.has(sq)) {
+          map.set(sq, {
+            noSo: sc.noSo && hasValue(r[sc.noSo]) ? String(r[sc.noSo]).trim() : "",
+            noPo: sc.noPo && hasValue(r[sc.noPo]) ? String(r[sc.noPo]).trim() : "",
+            noPoCust: sc.noPoCust && hasValue(r[sc.noPoCust]) ? String(r[sc.noPoCust]).trim() : "",
+            status: sc.status && hasValue(r[sc.status]) ? String(r[sc.status]).trim() : ""
+          });
+        }
+      });
+      return map;
+    }
+
+    function classifyRfqStatus(row, rfqSc, orderSqMap) {
+      const sq = rfqSc.noSq && hasValue(row[rfqSc.noSq]) ? String(row[rfqSc.noSq]).trim().toUpperCase() : "";
+      const rawSt = rfqSc.status && hasValue(row[rfqSc.status]) ? String(row[rfqSc.status]).trim().toUpperCase() : "";
+      if (sq && orderSqMap.has(sq)) return "CONVERTED";
+      if (rawSt.includes("CANCEL") || rawSt.includes("BATAL") || rawSt.includes("LOSS") || rawSt.includes("REJECT")) return "CANCEL";
+      if (sq) return "QUOTED";
+      return "OPEN";
+    }
+
+    function populateRfqFilters() {
+      const rfqSc = getRfqSchema(state.rfqRows);
+      const perSel = document.getElementById("rfqFilterPeriode");
+      const katSel = document.getElementById("rfqFilterKategori");
+      const custSel = document.getElementById("rfqFilterCustomer");
+
+      const prevPer = perSel.value;
+      const prevKat = katSel.value;
+      const prevCust = custSel.value;
+
+      const months = new Set();
+      const kats = new Set();
+      const custs = new Set();
+
+      state.rfqRows.forEach(r => {
+        if (rfqSc.date) {
+          const dt = parseDateSafe(r[rfqSc.date]);
+          if (dt) months.add(getMonthKey(dt));
+        }
+        if (rfqSc.kategoriBarang && hasValue(r[rfqSc.kategoriBarang])) kats.add(String(r[rfqSc.kategoriBarang]).trim());
+        if (rfqSc.customer && hasValue(r[rfqSc.customer])) custs.add(String(r[rfqSc.customer]).trim());
+      });
+
+      perSel.innerHTML = `<option value="ALL">Semua Periode</option>` +
+        [...months].sort().map(k => `<option value="${escapeHtml(k)}">${escapeHtml(getMonthLabel(k))}</option>`).join("");
+      katSel.innerHTML = `<option value="ALL">(Semua)</option>` +
+        [...kats].sort().map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+      custSel.innerHTML = `<option value="ALL">(Semua)</option>` +
+        [...custs].sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if ([...perSel.options].some(o => o.value === prevPer)) perSel.value = prevPer;
+      if ([...katSel.options].some(o => o.value === prevKat)) katSel.value = prevKat;
+      if ([...custSel.options].some(o => o.value === prevCust)) custSel.value = prevCust;
+    }
+
+    function renderRfqDashboard() {
+      const rfqSc = getRfqSchema(state.rfqRows);
+      const orderSqMap = buildOrderSqMap();
+
+      // Update sidebar badge for total Open RFQs across all rows
+      const totalOpenAll = state.rfqRows.filter(r => classifyRfqStatus(r, rfqSc, orderSqMap) === "OPEN").length;
+      const navBadge = document.getElementById("navRfqOpenBadge");
+      if (navBadge) {
+        if (totalOpenAll > 0) {
+          navBadge.textContent = totalOpenAll > 99 ? "99+" : String(totalOpenAll);
+          navBadge.classList.remove("hidden");
+        } else {
+          navBadge.classList.add("hidden");
+        }
+      }
+
+      const per = document.getElementById("rfqFilterPeriode").value;
+      const kat = document.getElementById("rfqFilterKategori").value;
+      const cust = document.getElementById("rfqFilterCustomer").value;
+      const stFilter = document.getElementById("rfqFilterStatus").value;
+      const kw = document.getElementById("rfqFilterKeyword").value.trim().toLowerCase();
+
+      const filtered = state.rfqRows.filter(r => {
+        if (per !== "ALL") {
+          const dt = rfqSc.date ? parseDateSafe(r[rfqSc.date]) : null;
+          if (!dt || getMonthKey(dt) !== per) return false;
+        }
+        if (kat !== "ALL" && rfqSc.kategoriBarang && String(r[rfqSc.kategoriBarang] || "").trim() !== kat) return false;
+        if (cust !== "ALL" && rfqSc.customer && String(r[rfqSc.customer] || "").trim() !== cust) return false;
+        if (stFilter !== "ALL" && classifyRfqStatus(r, rfqSc, orderSqMap) !== stFilter) return false;
+        if (kw) {
+          const hay = Object.values(r).join(" ").toLowerCase();
+          if (!kw.split(/\s+/).filter(Boolean).every(t => hay.includes(t))) return false;
+        }
+        return true;
+      });
+
+      state.filteredRfqRows = filtered;
+      document.getElementById("rfqSyncBadge").textContent = `${formatNumber(filtered.length)} baris RFQ`;
+
+      let countTotal = filtered.length;
+      let countQuoted = 0;
+      let countConverted = 0;
+      let countOpen = 0;
+      let countCancel = 0;
+      let totalNilai = 0;
+      let convertedNilai = 0;
+
+      const monthMap = new Map();
+
+      filtered.forEach(r => {
+        const st = classifyRfqStatus(r, rfqSc, orderSqMap);
+        const nilai = rfqSc.nilaiPenawaran ? parseCurrency(r[rfqSc.nilaiPenawaran]) : 0;
+        totalNilai += nilai;
+
+        if (st === "CONVERTED") {
+          countConverted += 1;
+          countQuoted += 1;
+          convertedNilai += nilai;
+        } else if (st === "QUOTED") {
+          countQuoted += 1;
+        } else if (st === "OPEN") {
+          countOpen += 1;
+        } else if (st === "CANCEL") {
+          countCancel += 1;
+        }
+
+        const dt = rfqSc.date ? parseDateSafe(r[rfqSc.date]) : null;
+        if (dt) {
+          const mk = getMonthKey(dt);
+          if (!monthMap.has(mk)) monthMap.set(mk, { count: 0, nilai: 0 });
+          const mObj = monthMap.get(mk);
+          mObj.count += 1;
+          mObj.nilai += nilai;
+        }
+      });
+
+      const quotedPct = countTotal > 0 ? (countQuoted / countTotal) * 100 : 0;
+      const winRatePct = countTotal > 0 ? (countConverted / countTotal) * 100 : 0;
+
+      document.getElementById("kpiRfqTotal").textContent = formatNumber(countTotal);
+      document.getElementById("kpiRfqQuoted").textContent = formatNumber(countQuoted);
+      document.getElementById("subRfqQuoted").textContent = `${quotedPct.toFixed(1).replace(".", ",")}% dari total RFQ`;
+      document.getElementById("kpiRfqConverted").textContent = formatNumber(countConverted);
+      document.getElementById("subRfqWinRate").textContent = `Win Rate: ${winRatePct.toFixed(1).replace(".", ",")}%`;
+      document.getElementById("kpiRfqOpen").textContent = formatNumber(countOpen);
+      document.getElementById("kpiRfqNilaiPenawaran").textContent = formatRupiah(totalNilai);
+      document.getElementById("subRfqNilaiConverted").textContent = `Win: ${formatRupiah(convertedNilai)}`;
+
+      // Trend Chart
+      const sortedMonths = [...monthMap.keys()].sort();
+      const trendLabels = sortedMonths.length ? sortedMonths.map(getMonthLabel) : ["Belum Ada Data"];
+      const trendCounts = sortedMonths.length ? sortedMonths.map(k => monthMap.get(k).count) : [0];
+      const trendNilai = sortedMonths.length ? sortedMonths.map(k => monthMap.get(k).nilai) : [0];
+
+      upsertChart("rfqTrend", "chartRfqTrend", {
+        type: "bar",
+        data: {
+          labels: trendLabels,
+          datasets: [
+            {
+              label: "Jumlah RFQ",
+              data: trendCounts,
+              backgroundColor: "rgba(37, 99, 235, 0.8)",
+              borderRadius: 6,
+              yAxisID: "y"
+            },
+            {
+              label: "Nilai Penawaran",
+              data: trendNilai,
+              type: "line",
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.12)",
+              borderWidth: 2.5,
+              tension: 0.35,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top", labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => ctx.datasetIndex === 1
+                  ? ` ${ctx.dataset.label}: ${formatRupiah(ctx.parsed.y)}`
+                  : ` ${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} RFQ`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 11 } } },
+            y: { beginAtZero: true, position: "left", grid: { color: "#f1f5f9" }, ticks: { precision: 0, color: "#64748b", font: { size: 11 } } },
+            y1: { beginAtZero: true, position: "right", grid: { display: false }, ticks: { color: "#10b981", font: { size: 11 }, callback: v => formatCompactRupiah(v) } }
+          }
+        }
+      });
+
+      // Funnel Donut
+      const countQuotedOnly = Math.max(0, countQuoted - countConverted);
+      upsertChart("rfqFunnel", "chartRfqFunnel", {
+        type: "doughnut",
+        data: {
+          labels: ["Converted (Win)", "Quoted (SQ)", "Open (Belum SQ)", "Cancel / Loss"],
+          datasets: [{
+            data: countTotal > 0 ? [countConverted, countQuotedOnly, countOpen, countCancel] : [1, 0, 0, 0],
+            backgroundColor: ["#10b981", "#0ea5e9", "#f59e0b", "#94a3b8"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "70%",
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const funnelItems = [
+        { label: "Converted to Order", count: countConverted, color: "#10b981" },
+        { label: "Quoted (Sudah SQ)", count: countQuotedOnly, color: "#0ea5e9" },
+        { label: "Open (Belum SQ)", count: countOpen, color: "#f59e0b" },
+        { label: "Cancel / Loss", count: countCancel, color: "#94a3b8" }
+      ];
+      document.getElementById("rfqFunnelLegend").innerHTML = funnelItems.map(it => {
+        const pct = countTotal > 0 ? ((it.count / countTotal) * 100).toFixed(1).replace(".", ",") : "0,0";
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${it.color}"></span>
+              <span>${it.label}</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-900">${formatNumber(it.count)} <span class="text-[11px] font-semibold text-slate-500">(${pct}%)</span></div>
+          </div>
+        `;
+      }).join("");
+
+      renderRfqTable(filtered, rfqSc, orderSqMap);
+    }
+
+    function renderRfqTable(rows, rfqSc, orderSqMap) {
+      const thead = document.getElementById("theadRfq");
+      const tbody = document.getElementById("tbodyRfq");
+      document.getElementById("rfqTableRowCount").textContent = `${formatNumber(rows.length)} baris ditampilkan`;
+
+      if (!rows.length) {
+        thead.innerHTML = "";
+        tbody.innerHTML = `<tr><td class="px-4 py-8 text-center text-slate-400">Tidak ada data RFQ sesuai filter.</td></tr>`;
+        return;
+      }
+
+      const cols = [
+        rfqSc.date, rfqSc.kategoriSegmen, rfqSc.customer, rfqSc.kategoriBarang,
+        rfqSc.item, rfqSc.qty, rfqSc.noSq, rfqSc.nilaiPenawaran, rfqSc.status
+      ].filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx);
+
+      thead.innerHTML = `<tr>
+        ${cols.map(c => `<th class="px-3 py-2.5 border-b whitespace-nowrap">${escapeHtml(c === "KATEGORI (1)" ? "KATEGORI BARANG" : c)}</th>`).join("")}
+        <th class="px-3 py-2.5 border-b whitespace-nowrap text-emerald-700">STATUS ORDER (LINK)</th>
+      </tr>`;
+
+      tbody.innerHTML = rows.slice(0, 250).map(r => {
+        const st = classifyRfqStatus(r, rfqSc, orderSqMap);
+        const sq = rfqSc.noSq && hasValue(r[rfqSc.noSq]) ? String(r[rfqSc.noSq]).trim().toUpperCase() : "";
+        const ordInfo = sq ? orderSqMap.get(sq) : null;
+
+        const cells = cols.map(c => {
+          let val = r[c];
+          const u = String(c).toUpperCase();
+          if (u.startsWith("TGL") || u.includes("TANGGAL")) val = formatTanggalIndo(val);
+          else if (c === rfqSc.nilaiPenawaran) val = hasValue(val) ? formatRupiah(parseCurrency(val)) : "-";
+          return `<td class="px-3 py-2 max-w-[240px] truncate" title="${escapeHtml(val)}">${escapeHtml(hasValue(val) ? val : "-")}</td>`;
+        });
+
+        let linkBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Open</span>`;
+        if (st === "CONVERTED" && ordInfo) {
+          const refDoc = ordInfo.noPo || ordInfo.noSo || ordInfo.noPoCust || sq;
+          linkBadge = `<button type="button" data-jump-sq="${escapeHtml(sq)}" class="px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] transition" title="Klik untuk buka di MASTER ORDER">✓ Converted (${escapeHtml(refDoc)})</button>`;
+        } else if (st === "QUOTED") {
+          linkBadge = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold text-[11px]">Quoted (SQ)</span>`;
+        } else if (st === "CANCEL") {
+          linkBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold text-[11px]">Cancel / Loss</span>`;
+        }
+
+        cells.push(`<td class="px-3 py-2 whitespace-nowrap">${linkBadge}</td>`);
+        return `<tr class="hover:bg-slate-50">${cells.join("")}</tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("button[data-jump-sq]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sqVal = btn.getAttribute("data-jump-sq") || "";
+          document.getElementById("filterKeyword").value = sqVal;
+          switchMainView("ORDER");
+        });
+      });
+    }
+
+    function exportRfqCsv() {
+      const rows = state.filteredRfqRows || [];
+      if (!rows.length) {
+        showStatusBanner("Tidak ada data RFQ terfilter untuk diekspor.", "warn");
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const lines = [
+        headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(","),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SIBIMA_MASTER_RFQ_Terfilter.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatusBanner("Berhasil mengekspor data MASTER RFQ terfilter ke CSV.", "success");
+    }
+
+    document.getElementById("navBtnOrder").addEventListener("click", () => switchMainView("ORDER"));
+    document.getElementById("navBtnRfq").addEventListener("click", () => switchMainView("RFQ"));
+    ["rfqFilterPeriode", "rfqFilterKategori", "rfqFilterCustomer", "rfqFilterStatus", "rfqFilterKeyword"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderRfqDashboard);
+      document.getElementById(id).addEventListener("change", renderRfqDashboard);
+    });
+    document.getElementById("btnRfqResetFilters").addEventListener("click", () => {
+      document.getElementById("rfqFilterPeriode").value = "ALL";
+      document.getElementById("rfqFilterKategori").value = "ALL";
+      document.getElementById("rfqFilterCustomer").value = "ALL";
+      document.getElementById("rfqFilterStatus").value = "ALL";
+      document.getElementById("rfqFilterKeyword").value = "";
+      renderRfqDashboard();
+    });
+
   </script>
 </body>
 </html>
