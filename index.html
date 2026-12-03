@@ -57,20 +57,20 @@
       </div>
       <!-- Menu Items -->
       <nav class="flex md:flex-col items-center gap-2.5 md:gap-3" aria-label="Menu Utama">
-        <button id="navBtnOrder" type="button" title="MASTER ORDER"
-          class="group relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center transition shadow-md">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-          <span class="text-[9px] font-bold mt-0.5 tracking-tight">ORDER</span>
-        </button>
         <button id="navBtnRfq" type="button" title="MASTER RFQ"
-          class="group relative w-12 h-12 rounded-2xl text-slate-300 hover:bg-white/10 hover:text-white flex flex-col items-center justify-center transition">
+          class="group relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex flex-col items-center justify-center transition shadow-md">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           <span class="text-[9px] font-bold mt-0.5 tracking-tight">RFQ</span>
           <span id="navRfqOpenBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm">0</span>
+        </button>
+        <button id="navBtnOrder" type="button" title="MASTER ORDER"
+          class="group relative w-12 h-12 rounded-2xl text-slate-300 hover:bg-white/10 hover:text-white flex flex-col items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span class="text-[9px] font-bold mt-0.5 tracking-tight">ORDER</span>
         </button>
       </nav>
     </aside>
@@ -92,7 +92,7 @@
           </span>
         </div>
         <p class="text-xs sm:text-sm text-slate-500">
-          Peran Sales, Procurement & Purchasing • Sinkronisasi Real-Time <span class="font-medium text-slate-700">MASTER ORDER</span> & <span class="font-medium text-slate-700">MASTER RFQ</span> • Margin Komersial Exclude PPN
+          Peran Sales, Procurement & Purchasing • Sinkronisasi Real-Time <span class="font-medium text-slate-700">MASTER RFQ</span> &amp; <span class="font-medium text-slate-700">MASTER ORDER</span> • Margin Komersial Exclude PPN
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -119,8 +119,153 @@
       <span id="statusBoxText"></span>
       <button id="btnCloseStatus" type="button" class="font-bold px-1.5 py-0.5 rounded hover:bg-black/5">✕</button>
     </div>
+    <!-- ==================== VIEW: MASTER RFQ ==================== -->
+    <div id="viewMasterRfq" class="space-y-5">
+      <!-- RFQ FILTER BAR -->
+      <section class="card-surface p-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label for="rfqFilterPeriode" class="block text-[11px] font-semibold text-slate-500 mb-1">Periode Bulan RFQ</label>
+            <select id="rfqFilterPeriode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">Semua Periode</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterKategori" class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Barang</label>
+            <select id="rfqFilterKategori" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterCustomer" class="block text-[11px] font-semibold text-slate-500 mb-1">Customer</label>
+            <select id="rfqFilterCustomer" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterStatus" class="block text-[11px] font-semibold text-slate-500 mb-1">Status Funnel RFQ</label>
+            <select id="rfqFilterStatus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">(Semua)</option>
+              <option value="CONVERTED">Converted to Order (Win)</option>
+              <option value="QUOTED">Quoted (Sudah SQ, Belum Order)</option>
+              <option value="OPEN">Open (Belum SQ)</option>
+              <option value="CANCEL">Cancel / Loss</option>
+            </select>
+          </div>
+          <div>
+            <label for="rfqFilterKeyword" class="block text-[11px] font-semibold text-slate-500 mb-1">Pencarian Kata Kunci</label>
+            <input id="rfqFilterKeyword" type="text" placeholder="Cari NO SQ, Customer, Item..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="flex items-end">
+            <button id="btnRfqResetFilters" type="button" class="w-full rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-3 py-2 transition">
+              ↻ Reset
+            </button>
+          </div>
+        </div>
+      </section>
+      <!-- RFQ KPI CARDS -->
+      <section class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Ringkasan Funnel MASTER RFQ &amp; Konversi ke MASTER ORDER
+          </span>
+          <span id="rfqSyncBadge" class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+            0 total baris RFQ
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-blue-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Total RFQ Masuk</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold">RFQ</span>
+            </div>
+            <div id="kpiRfqTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Total permintaan masuk</div>
+          </div>
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Sudah SQ (Quoted)</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">SQ</span>
+            </div>
+            <div id="kpiRfqQuoted" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
+            <div id="subRfqQuoted" class="text-[11px] text-slate-400 mt-1">0,0% dari total RFQ</div>
+          </div>
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Converted to Order</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">WIN</span>
+            </div>
+            <div id="kpiRfqConverted" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0</div>
+            <div id="subRfqWinRate" class="text-[11px] text-slate-400 mt-1">Win Rate: 0,0%</div>
+          </div>
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-amber-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Open / Belum SQ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">OPEN</span>
+            </div>
+            <div id="kpiRfqOpen" class="text-xl sm:text-2xl font-extrabold text-amber-700">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Perlu follow-up penawaran</div>
+          </div>
+          <div class="card-surface kpi-card p-4 border-t-2 border-t-violet-500">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+              <span>Total Nilai Penawaran</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[10px] font-bold">RP</span>
+            </div>
+            <div id="kpiRfqNilaiPenawaran" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
+            <div id="subRfqNilaiConverted" class="text-[11px] text-slate-400 mt-1">Win: Rp 0</div>
+          </div>
+        </div>
+      </section>
+      <!-- RFQ CHARTS ROW -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="card-surface p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Tren RFQ &amp; Nilai Penawaran per Bulan</h2>
+              <p class="text-xs text-slate-500">Jumlah permintaan RFQ masuk dan nilai penawaran bulanan</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">● Trend RFQ</span>
+          </div>
+          <div class="chart-box h-[260px] sm:h-[290px]">
+            <canvas id="chartRfqTrend"></canvas>
+          </div>
+        </div>
+        <div class="card-surface p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Komposisi Status Funnel RFQ</h2>
+              <p class="text-xs text-slate-500">Keterhubungan NO SQ di MASTER RFQ dengan MASTER ORDER</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">● Funnel</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
+            <div class="sm:col-span-5 chart-box h-[190px] flex items-center justify-center">
+              <canvas id="chartRfqFunnel"></canvas>
+            </div>
+            <div id="rfqFunnelLegend" class="sm:col-span-7 space-y-2"></div>
+          </div>
+        </div>
+      </section>
+      <!-- RFQ TABLE -->
+      <section class="card-surface p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ &amp; Link ke Order</h2>
+            <p class="text-xs text-slate-500">Klik badge <span class="font-semibold text-emerald-700">Converted</span> untuk langsung melihat transaksi terkait di MASTER ORDER</p>
+          </div>
+          <span id="rfqTableRowCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">0 baris ditampilkan</span>
+        </div>
+        <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl max-h-[450px]">
+          <table class="min-w-full text-left text-xs border-collapse">
+            <thead id="theadRfq" class="bg-slate-100 text-slate-700 font-semibold sticky top-0 z-10"></thead>
+            <tbody id="tbodyRfq" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <!-- ==================== END VIEW: MASTER RFQ ==================== -->
     <!-- ==================== VIEW: MASTER ORDER ==================== -->
-    <div id="viewMasterOrder" class="space-y-5">
+    <div id="viewMasterOrder" class="hidden space-y-5">
     <!-- HORIZONTAL FILTER BAR -->
     <section class="card-surface p-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
@@ -498,151 +643,6 @@
     </section>
     </div>
     <!-- ==================== END VIEW: MASTER ORDER ==================== -->
-    <!-- ==================== VIEW: MASTER RFQ ==================== -->
-    <div id="viewMasterRfq" class="hidden space-y-5">
-      <!-- RFQ FILTER BAR -->
-      <section class="card-surface p-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
-            <label for="rfqFilterPeriode" class="block text-[11px] font-semibold text-slate-500 mb-1">Periode Bulan RFQ</label>
-            <select id="rfqFilterPeriode" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">Semua Periode</option>
-            </select>
-          </div>
-          <div>
-            <label for="rfqFilterKategori" class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Barang</label>
-            <select id="rfqFilterKategori" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">(Semua)</option>
-            </select>
-          </div>
-          <div>
-            <label for="rfqFilterCustomer" class="block text-[11px] font-semibold text-slate-500 mb-1">Customer</label>
-            <select id="rfqFilterCustomer" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">(Semua)</option>
-            </select>
-          </div>
-          <div>
-            <label for="rfqFilterStatus" class="block text-[11px] font-semibold text-slate-500 mb-1">Status Funnel RFQ</label>
-            <select id="rfqFilterStatus" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="ALL">(Semua)</option>
-              <option value="CONVERTED">Converted to Order (Win)</option>
-              <option value="QUOTED">Quoted (Sudah SQ, Belum Order)</option>
-              <option value="OPEN">Open (Belum SQ)</option>
-              <option value="CANCEL">Cancel / Loss</option>
-            </select>
-          </div>
-          <div>
-            <label for="rfqFilterKeyword" class="block text-[11px] font-semibold text-slate-500 mb-1">Pencarian Kata Kunci</label>
-            <input id="rfqFilterKeyword" type="text" placeholder="Cari NO SQ, Customer, Item..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div class="flex items-end">
-            <button id="btnRfqResetFilters" type="button" class="w-full rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm px-3 py-2 transition">
-              ↻ Reset
-            </button>
-          </div>
-        </div>
-      </section>
-      <!-- RFQ KPI CARDS -->
-      <section class="space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Ringkasan Funnel MASTER RFQ &amp; Konversi ke MASTER ORDER
-          </span>
-          <span id="rfqSyncBadge" class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
-            0 total baris RFQ
-          </span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-blue-500">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Total RFQ Masuk</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold">RFQ</span>
-            </div>
-            <div id="kpiRfqTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-            <div class="text-[11px] text-slate-400 mt-1">Total permintaan masuk</div>
-          </div>
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Sudah SQ (Quoted)</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">SQ</span>
-            </div>
-            <div id="kpiRfqQuoted" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-            <div id="subRfqQuoted" class="text-[11px] text-slate-400 mt-1">0,0% dari total RFQ</div>
-          </div>
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Converted to Order</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">WIN</span>
-            </div>
-            <div id="kpiRfqConverted" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0</div>
-            <div id="subRfqWinRate" class="text-[11px] text-slate-400 mt-1">Win Rate: 0,0%</div>
-          </div>
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-amber-500">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Open / Belum SQ</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">OPEN</span>
-            </div>
-            <div id="kpiRfqOpen" class="text-xl sm:text-2xl font-extrabold text-amber-700">0</div>
-            <div class="text-[11px] text-slate-400 mt-1">Perlu follow-up penawaran</div>
-          </div>
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-violet-500">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
-              <span>Total Nilai Penawaran</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[10px] font-bold">RP</span>
-            </div>
-            <div id="kpiRfqNilaiPenawaran" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Rp 0</div>
-            <div id="subRfqNilaiConverted" class="text-[11px] text-slate-400 mt-1">Win: Rp 0</div>
-          </div>
-        </div>
-      </section>
-      <!-- RFQ CHARTS ROW -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="card-surface p-4 sm:p-5 lg:col-span-7 flex flex-col justify-between">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Tren RFQ &amp; Nilai Penawaran per Bulan</h2>
-              <p class="text-xs text-slate-500">Jumlah permintaan RFQ masuk dan nilai penawaran bulanan</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 shrink-0">● Trend RFQ</span>
-          </div>
-          <div class="chart-box h-[260px] sm:h-[290px]">
-            <canvas id="chartRfqTrend"></canvas>
-          </div>
-        </div>
-        <div class="card-surface p-4 sm:p-5 lg:col-span-5 flex flex-col justify-between">
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Komposisi Status Funnel RFQ</h2>
-              <p class="text-xs text-slate-500">Keterhubungan NO SQ di MASTER RFQ dengan MASTER ORDER</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 shrink-0">● Funnel</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-auto">
-            <div class="sm:col-span-5 chart-box h-[190px] flex items-center justify-center">
-              <canvas id="chartRfqFunnel"></canvas>
-            </div>
-            <div id="rfqFunnelLegend" class="sm:col-span-7 space-y-2"></div>
-          </div>
-        </div>
-      </section>
-      <!-- RFQ TABLE -->
-      <section class="card-surface p-4 sm:p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ &amp; Link ke Order</h2>
-            <p class="text-xs text-slate-500">Klik badge <span class="font-semibold text-emerald-700">Converted</span> untuk langsung melihat transaksi terkait di MASTER ORDER</p>
-          </div>
-          <span id="rfqTableRowCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">0 baris ditampilkan</span>
-        </div>
-        <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl max-h-[450px]">
-          <table class="min-w-full text-left text-xs border-collapse">
-            <thead id="theadRfq" class="bg-slate-100 text-slate-700 font-semibold sticky top-0 z-10"></thead>
-            <tbody id="tbodyRfq" class="divide-y divide-slate-100 bg-white text-slate-700"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-    <!-- ==================== END VIEW: MASTER RFQ ==================== -->
       </div>
     </div>
   </div>
@@ -669,18 +669,18 @@
     const BULAN_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const MMM_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const state = {
-      activeMainView: "ORDER",
+      activeMainView: "RFQ", // "RFQ" | "ORDER"
       rfqRows: [],
       orderRows: [],
       filteredRfqRows: [],
-      activeTab: "KOMERSIAL",
+      activeTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       filteredCommercialActive: [],
       filteredCommercialExcluded: [],
       filteredInternalActive: [],
       filteredInternalExcluded: [],
-      poStatusMode: "CUST",
-      poStatusDrilldown: null,
-      poStatusDrillSource: "CUST",
+      poStatusMode: "CUST", // "CUST" | "VENDOR"
+      poStatusDrilldown: null, // null | "OPEN" | "COMPLETE" | "CLOSE"
+      poStatusDrillSource: "CUST", // "CUST" | "VENDOR"
       charts: {}
     };
     function formatRupiah(num) {
@@ -2198,13 +2198,26 @@
       state.orderRows.forEach(r => {
         const sq = hasValue(r[sc.noSq]) ? String(r[sc.noSq]).trim().toUpperCase() : "";
         if (!sq || isLikelyUomValue(sq)) return;
+        const poCust = sc.noPoCust && hasValue(r[sc.noPoCust]) ? String(r[sc.noPoCust]).trim() : "";
+        const noSo = sc.noSo && hasValue(r[sc.noSo]) ? String(r[sc.noSo]).trim() : "";
+        const noPo = sc.noPo && hasValue(r[sc.noPo]) ? String(r[sc.noPo]).trim() : "";
+        const status = sc.status && hasValue(r[sc.status]) ? String(r[sc.status]).trim() : "";
+        const hasPoUser = hasValue(poCust);
         if (!map.has(sq)) {
           map.set(sq, {
-            noSo: sc.noSo && hasValue(r[sc.noSo]) ? String(r[sc.noSo]).trim() : "",
-            noPo: sc.noPo && hasValue(r[sc.noPo]) ? String(r[sc.noPo]).trim() : "",
-            noPoCust: sc.noPoCust && hasValue(r[sc.noPoCust]) ? String(r[sc.noPoCust]).trim() : "",
-            status: sc.status && hasValue(r[sc.status]) ? String(r[sc.status]).trim() : ""
+            noSo,
+            noPo,
+            noPoCust: poCust,
+            hasPoUser,
+            status
           });
+        } else {
+          const prev = map.get(sq);
+          if (!prev.noPoCust && poCust) prev.noPoCust = poCust;
+          if (!prev.noSo && noSo) prev.noSo = noSo;
+          if (!prev.noPo && noPo) prev.noPo = noPo;
+          if (!prev.status && status) prev.status = status;
+          if (hasPoUser) prev.hasPoUser = true;
         }
       });
       return map;
@@ -2212,7 +2225,10 @@
     function classifyRfqStatus(row, rfqSc, orderSqMap) {
       const sq = rfqSc.noSq && hasValue(row[rfqSc.noSq]) ? String(row[rfqSc.noSq]).trim().toUpperCase() : "";
       const rawSt = rfqSc.status && hasValue(row[rfqSc.status]) ? String(row[rfqSc.status]).trim().toUpperCase() : "";
-      if (sq && orderSqMap.has(sq)) return "CONVERTED";
+      if (sq && orderSqMap.has(sq)) {
+        const ordMatch = orderSqMap.get(sq);
+        if (ordMatch && ordMatch.hasPoUser) return "CONVERTED";
+      }
       if (rawSt.includes("CANCEL") || rawSt.includes("BATAL") || rawSt.includes("LOSS") || rawSt.includes("REJECT")) return "CANCEL";
       if (sq) return "QUOTED";
       return "OPEN";
@@ -2438,7 +2454,7 @@
         });
         let linkBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Open</span>`;
         if (st === "CONVERTED" && ordInfo) {
-          const refDoc = ordInfo.noPo || ordInfo.noSo || ordInfo.noPoCust || sq;
+          const refDoc = ordInfo.noPoCust || ordInfo.noSo || ordInfo.noPo || sq;
           linkBadge = `<button type="button" data-jump-sq="${escapeHtml(sq)}" class="px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] transition" title="Klik untuk buka di MASTER ORDER">✓ Converted (${escapeHtml(refDoc)})</button>`;
         } else if (st === "QUOTED") {
           linkBadge = `<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 font-semibold text-[11px]">Quoted (SQ)</span>`;
