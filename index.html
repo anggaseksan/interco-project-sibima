@@ -375,7 +375,7 @@
           </div>
 
           <div class="sm:col-span-7 space-y-2.5">
-            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div id="cardPoStatusComplete" role="button" tabindex="0" title="Klik untuk melihat detail transaksi Complete" class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/40 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
@@ -389,7 +389,7 @@
               </div>
             </div>
 
-            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div id="cardPoStatusOpen" role="button" tabindex="0" title="Klik untuk melihat detail transaksi Open" class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 cursor-pointer hover:border-amber-400 hover:bg-amber-50/50 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
@@ -403,7 +403,7 @@
               </div>
             </div>
 
-            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div id="cardPoStatusClose" role="button" tabindex="0" title="Klik untuk melihat detail transaksi Close" class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 cursor-pointer hover:border-slate-400 hover:bg-slate-50 transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
                   <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
@@ -503,6 +503,7 @@
         </span>
       </div>
 
+      <div id="poStatusDrilldownBar" class="hidden rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950 flex flex-col gap-2"></div>
       <div id="keywordBuyerSummary" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2.5 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"></div>
 
       <div class="table-wrap overflow-x-auto border border-slate-200 rounded-xl max-h-[420px]">
@@ -550,6 +551,8 @@
       filteredInternalActive: [],
       filteredInternalExcluded: [],
       poStatusMode: "CUST", // "CUST" | "VENDOR"
+      poStatusDrilldown: null, // null | "OPEN" | "COMPLETE" | "CLOSE"
+      poStatusDrillSource: "CUST" // "CUST" | "VENDOR"
       charts: {}
     };
 
@@ -825,7 +828,7 @@
           c => c === "TGL PO CUSTOMER",
           c => c.startsWith("TGL ")
         ]),
-        fallbackDates: cols.filter(c => c === "TGL PO" || c === "TGL SO" || c === "TGL PO CUSTOMER" || c === "TGL PR"),
+        fallbackDates: cols.filter(c => c === "TGL PO" || c === "TGL PO CUSTOMER" || c === "TGL SO" || c === "TGL PR"),
         kategoriSegmen: katSegmen,
         kategoriBarang: katBarang,
         customer: findCol(cols, [c => c === "CUSTOMER", c => c.includes("CUSTOMER") && !c.includes("PIC") && !c.includes("PO")]),
@@ -864,6 +867,8 @@
           c => c === "HARGA JUAL"
         ]),
         tglGrn: findCol(cols, [c => c === "TGL GRN", c => c.includes("GRN") && c.startsWith("TGL")]),
+        tglPoCust: findCol(cols, [c => c === "TGL PO CUSTOMER"]),
+        tglSo: findCol(cols, [c => c === "TGL SO"]),
         tglTerima: findCol(cols, [c => c === "TGL CUST TERIMA", c => c.includes("TGL TERIMA"), c => c.includes("TERIMA")]),
         userProc: katSegmen
       };
@@ -1527,12 +1532,33 @@
                   const keys = ["COMPLETE", "OPEN", "CLOSE"];
                   const stObj = activeStats[keys[ctx.dataIndex]];
                   const poCnt = stObj ? stObj.poSet.size : 0;
-                  return ` ${ctx.label}: ${formatNumber(poCnt)} ${unitLabel} (${formatNumber(ctx.parsed)} baris)`;
+                  return ` ${ctx.label}: ${formatNumber(poCnt)} ${unitLabel} (${formatNumber(ctx.parsed)} baris) • Klik untuk lihat detail`;
                 }
               }
             }
+          },
+          onClick: (_evt, elements) => {
+            if (!elements || !elements.length) return;
+            const keys = ["COMPLETE", "OPEN", "CLOSE"];
+            const clickedStatus = keys[elements[0].index];
+            if (clickedStatus) togglePoStatusDrilldown(clickedStatus, mode, true);
           }
         }
+      });
+
+      const activeDrill = state.poStatusDrilldown;
+      const cardConfigs = [
+        { id: "cardPoStatusComplete", st: "COMPLETE", activeCls: "ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/70" },
+        { id: "cardPoStatusOpen", st: "OPEN", activeCls: "ring-2 ring-amber-500 border-amber-500 bg-amber-50/80" },
+        { id: "cardPoStatusClose", st: "CLOSE", activeCls: "ring-2 ring-slate-500 border-slate-500 bg-slate-100/80" }
+      ];
+      cardConfigs.forEach(cfg => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        const isSelected = activeDrill === cfg.st;
+        el.className = `rounded-xl border p-3 flex items-center justify-between gap-2 cursor-pointer transition ${
+          isSelected ? cfg.activeCls : "border-slate-200 hover:border-slate-300 bg-white"
+        }`;
       });
 
       // Kategori Barang
@@ -1730,8 +1756,116 @@
         `${formatNumber(userSorted.length)} User • ${formatNumber(totalTx)} Transaksi`;
 
       const selectedStPo = document.getElementById("filterStatusPo").value;
-      const tableRowsToShow = selectedStPo === "CLOSE" ? excludedRows : rows;
+      const drillSt = state.poStatusDrilldown;
+      const drillSource = state.poStatusDrillSource || mode;
+      let tableRowsToShow = selectedStPo === "CLOSE" ? excludedRows : rows;
+
+      if (drillSt) {
+        const candidatePool = drillSt === "CLOSE" ? [...rows, ...excludedRows] : rows;
+        tableRowsToShow = candidatePool.filter(r => {
+          const hasTxPayload =
+            (sc.item && hasValue(r[sc.item])) ||
+            (sc.noPo && hasValue(r[sc.noPo])) ||
+            (sc.noPr && hasValue(r[sc.noPr])) ||
+            (sc.noSo && hasValue(r[sc.noSo])) ||
+            (sc.noSq && hasValue(r[sc.noSq])) ||
+            getRowHppExclPpn(r, sc) !== 0 ||
+            getRowPenjualanExclPpn(r, sc) !== 0;
+          if (!hasTxPayload) return false;
+          if (isInternal && (!sc.noPo || !hasValue(r[sc.noPo]))) return false;
+          if (drillSource === "VENDOR" && (!sc.noPo || !hasValue(r[sc.noPo]))) return false;
+          if (drillSource === "CUST" && !isInternal && (!sc.noPoCust || !hasValue(r[sc.noPoCust]))) return false;
+          return classifyPoStatus(r, sc) === drillSt;
+        });
+      }
+
+      renderDrilldownSummary(tableRowsToShow, sc, isInternal, drillSt, drillSource);
       renderTransactionTable(tableRowsToShow, sc, isInternal);
+    }
+
+    
+    function togglePoStatusDrilldown(statusKey, sourceMode, shouldScroll = false) {
+      if (state.poStatusDrilldown === statusKey && state.poStatusDrillSource === sourceMode) {
+        state.poStatusDrilldown = null;
+      } else {
+        state.poStatusDrilldown = statusKey;
+        state.poStatusDrillSource = sourceMode || state.poStatusMode || "CUST";
+      }
+      renderDashboard();
+      if (shouldScroll) {
+        const tableSec = document.getElementById("titleDetailTable");
+        if (tableSec) tableSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function renderDrilldownSummary(matchedRows, sc, isInternal, drillSt, drillSource) {
+      const bar = document.getElementById("poStatusDrilldownBar");
+      if (!bar) return;
+      if (!drillSt) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+
+      const poCustUnique = new Set();
+      const poVendUnique = new Set();
+      const statusBreakdown = new Map();
+      let sumHpp = 0;
+      let sumJual = 0;
+
+      matchedRows.forEach(r => {
+        if (sc.noPoCust && hasValue(r[sc.noPoCust])) poCustUnique.add(String(r[sc.noPoCust]).trim().toUpperCase());
+        if (sc.noPo && hasValue(r[sc.noPo])) poVendUnique.add(String(r[sc.noPo]).trim().toUpperCase());
+        sumHpp += getRowHppExclPpn(r, sc);
+        if (!isInternal) sumJual += getRowPenjualanExclPpn(r, sc);
+        const rawSt = sc.status && hasValue(r[sc.status]) ? String(r[sc.status]).trim() : "Tanpa Status";
+        statusBreakdown.set(rawSt, (statusBreakdown.get(rawSt) || 0) + 1);
+      });
+
+      const srcLabel = drillSource === "VENDOR" ? "PO Vendor" : "PO Cust";
+      const poCountText = drillSource === "VENDOR"
+        ? `${formatNumber(poVendUnique.size)} PO Vendor unik`
+        : `${formatNumber(poCustUnique.size)} PO Cust unik`;
+
+      const statusChips = [...statusBreakdown.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([lbl, cnt]) => `<span class="px-2 py-0.5 rounded-full bg-white border border-amber-200 text-[11px] font-semibold text-amber-900">${escapeHtml(lbl)}: ${formatNumber(cnt)}</span>`)
+        .join(" ");
+
+      const topPoList = (drillSource === "VENDOR" ? [...poVendUnique] : [...poCustUnique]).slice(0, 12);
+      const poListHtml = topPoList.length
+        ? `<div class="text-[11px] text-amber-900/90"><span class="font-semibold">Daftar ${escapeHtml(srcLabel)}:</span> ${topPoList.map(p => `<span class="font-mono bg-white/90 border border-amber-200 px-1.5 py-0.5 rounded">${escapeHtml(p)}</span>`).join(" ")}${((drillSource === "VENDOR" ? poVendUnique.size : poCustUnique.size) > 12) ? ` <span class="font-semibold">(+${(drillSource === "VENDOR" ? poVendUnique.size : poCustUnique.size) - 12} lainnya)</span>` : ""}</div>`
+        : "";
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-bold text-[11px]">
+              Detail Status: ${escapeHtml(drillSt)} (${escapeHtml(srcLabel)})
+            </span>
+            <span class="font-bold">${formatNumber(matchedRows.length)} baris</span>
+            <span>•</span>
+            <span class="font-semibold">${poCountText}</span>
+            <span>•</span>
+            <span class="font-semibold">HPP: ${formatRupiah(sumHpp)}</span>
+            ${isInternal ? "" : `<span>•</span><span class="font-semibold">Jual: ${formatRupiah(sumJual)}</span>`}
+          </div>
+          <button id="btnClearPoDrilldown" type="button" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-[11px] transition shrink-0">
+            ✕ Tampilkan Semua Status
+          </button>
+        </div>
+        ${statusChips ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold">Rincian Status Asli:</span> ${statusChips}</div>` : ""}
+        ${poListHtml}
+      `;
+      bar.classList.remove("hidden");
+
+      const clearBtn = document.getElementById("btnClearPoDrilldown");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          state.poStatusDrilldown = null;
+          renderDashboard();
+        });
+      }
     }
 
     function renderTransactionTable(rawRows, sc, isInternal) {
@@ -1816,6 +1950,10 @@
 
         const cells = baseCols.map(c => {
           let val = r[c];
+          if (c === sc.date && !hasValue(val)) {
+            const fbDt = getRowDate(r, sc);
+            if (fbDt) val = formatTanggalIndo(fbDt);
+          }
           if (c === sc.noSq && isLikelyUomValue(val)) {
             val = "-";
           }
@@ -1956,6 +2094,7 @@
       document.getElementById("filterUser").value = "ALL";
       document.getElementById("filterStatusPo").value = "ALL";
       document.getElementById("filterKeyword").value = "";
+      state.poStatusDrilldown = null;
       renderDashboard();
       showStatusBanner("Semua filter telah direset.", "info");
     });
@@ -1967,6 +2106,23 @@
     document.getElementById("tabPoVendor").addEventListener("click", () => {
       state.poStatusMode = "VENDOR";
       renderDashboard();
+    });
+
+    ["cardPoStatusComplete", "cardPoStatusOpen", "cardPoStatusClose"].forEach((elId, idx) => {
+      const stKeys = ["COMPLETE", "OPEN", "CLOSE"];
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.addEventListener("click", () => {
+        const currentMode = state.activeTab === "INTERNAL" ? "VENDOR" : (state.poStatusMode || "CUST");
+        togglePoStatusDrilldown(stKeys[idx], currentMode, true);
+      });
+      el.addEventListener("keydown", ev => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          const currentMode = state.activeTab === "INTERNAL" ? "VENDOR" : (state.poStatusMode || "CUST");
+          togglePoStatusDrilldown(stKeys[idx], currentMode, true);
+        }
+      });
     });
     document.getElementById("btnRefresh").addEventListener("click", () => loadDashboardData(true));
     document.getElementById("btnExportCsv").addEventListener("click", exportFilteredCsv);
