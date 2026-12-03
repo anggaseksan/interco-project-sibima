@@ -163,9 +163,9 @@
           </div>
         </div>
       </section>
-      <!-- RFQ TAB SWITCHER: KOMERSIAL VS INTERNAL -->
+      <!-- RFQ SUB-TAB SWITCHER: KOMERSIAL VS INTERNAL -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs" role="tablist" aria-label="Tab Jenis RFQ">
+        <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200 shadow-2xs" role="tablist" aria-label="Sub Tab Jenis Transaksi RFQ">
           <button id="tabRfqKomersial" type="button" role="tab" aria-selected="true"
             class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-2">
             <span>Komersial</span>
@@ -178,14 +178,14 @@
           </button>
         </div>
         <div id="rfqTabModeHint" class="text-xs text-slate-500">
-          Menampilkan funnel RFQ <span class="font-semibold text-blue-700">Komersial</span> (Non-Internal)
+          Menampilkan analisis RFQ <span class="font-semibold text-blue-700">Komersial</span> (Internal dipisahkan ke tab Internal)
         </div>
       </div>
       <!-- RFQ KPI CARDS -->
       <section class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span id="kpiRfqSectionTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Ringkasan Funnel MASTER RFQ Komersial (Non-Internal) &amp; Konversi ke MASTER ORDER
+          <span id="rfqKpiSectionTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Ringkasan Funnel MASTER RFQ Komersial &amp; Konversi ke MASTER ORDER
           </span>
           <span id="rfqSyncBadge" class="text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
             0 total baris RFQ
@@ -268,7 +268,7 @@
       <section class="card-surface p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 id="titleRfqTable" class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ Komersial &amp; Link ke Order</h2>
+            <h2 id="rfqDetailTableTitle" class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ &amp; Link ke Order</h2>
             <p class="text-xs text-slate-500">Klik badge <span class="font-semibold text-emerald-700">Converted</span> untuk langsung melihat transaksi terkait di MASTER ORDER</p>
           </div>
           <span id="rfqTableRowCount" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full w-fit">0 baris ditampilkan</span>
@@ -688,11 +688,11 @@
     const MMM_EN_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const state = {
       activeMainView: "RFQ", // "RFQ" | "ORDER"
-      activeRfqTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       rfqRows: [],
       orderRows: [],
+      activeRfqTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       filteredRfqRows: [],
-      filteredRfqCommercial: [],
+      filteredRfqKomersial: [],
       filteredRfqInternal: [],
       activeTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
       filteredCommercialActive: [],
@@ -720,6 +720,7 @@
     function formatNumber(num) {
       return Math.round(Number(num) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
+    
     function isLikelyUomValue(val) {
       if (!hasValue(val)) return false;
       const u = String(val).trim().toUpperCase();
@@ -793,6 +794,7 @@
           return Number.isNaN(dt.getTime()) ? null : dt;
         }
       }
+      // Handle JS / GMT date strings like "Thu Nov 19 2026 00:00:00 GMT+0700 (Western Indonesia Time)"
       const gmtMatch = raw.match(/^(?:[A-Za-z]{3}\s+)?([A-Za-z]{3,9})\s+(\d{1,2})\s+(\d{4})/);
       if (gmtMatch) {
         const monStr = gmtMatch[1].toLowerCase();
@@ -1387,6 +1389,7 @@
           `text-base sm:text-lg font-extrabold truncate ${margin >= 0 ? "text-blue-700" : "text-rose-700"}`;
         document.getElementById("subMarginPct").textContent = `${marginPct.toFixed(2).replace(".", ",")}% dari penjualan excl. PPN`;
       }
+      // Trend chart
       const sortedMonths = [...monthTrendMap.keys()].sort();
       const trendLabels = sortedMonths.length ? sortedMonths.map(getMonthLabel) : ["Belum Ada Tanggal"];
       const trendHpp = sortedMonths.length ? sortedMonths.map(k => monthTrendMap.get(k).hpp) : [0];
@@ -1453,6 +1456,7 @@
           }
         }
       });
+      // Realisasi vs Outstanding donut
       document.getElementById("valRealisasi").textContent = formatRupiah(realisasi);
       document.getElementById("pctRealisasi").textContent = `${progressRealisasiPct.toFixed(1).replace(".", ",")}% dari total HPP`;
       document.getElementById("valOutstandingDonut").textContent = formatRupiah(totalOut);
@@ -1483,6 +1487,7 @@
           }
         }
       });
+      // Status PO Cust vs PO Vendor (separated)
       const custStatusStats = {
         COMPLETE: { count: 0, value: 0, jual: 0, poSet: new Set() },
         OPEN: { count: 0, value: 0, jual: 0, poSet: new Set() },
@@ -1540,6 +1545,7 @@
       rows.forEach(r => processPoSplitRow(r, false));
       excludedRows.forEach(r => processPoSplitRow(r, true));
       const badgeCustBox = document.getElementById("badgeTotalPoCust").closest("div.rounded-xl");
+      const badgeVendBox = document.getElementById("badgeTotalPoVendor").closest("div.rounded-xl");
       const poSplitGrid = badgeCustBox.parentElement;
       if (isInternal) {
         badgeCustBox.classList.add("hidden");
@@ -1636,6 +1642,7 @@
           isSelected ? cfg.activeCls : "border-slate-200 hover:border-slate-300 bg-white"
         }`;
       });
+      // Kategori Barang
       const katSorted = [...katMap.entries()].sort((a, b) => b[1].hpp - a[1].hpp);
       const barColors = ["#1d4ed8", "#10b981", "#7c3aed", "#f59e0b", "#0ea5e9", "#ec4899", "#14b8a6", "#f43f5e"];
       const katListEl = document.getElementById("kategoriBarList");
@@ -1666,6 +1673,7 @@
           `;
         }).join("");
       }
+      // BPV chart & cards
       const bpvEntries = [...bpvMap.values()];
       const bpvLabels = bpvEntries.map(x => x.label);
       const bpvValues = bpvEntries.map(x => x.value);
@@ -1728,6 +1736,7 @@
         `;
       }).join("");
       document.getElementById("bpvTotalOutstandingLabel").textContent = `Total Outstanding: ${formatRupiah(totalOut)}`;
+      // Per User chart & cards
       const userSorted = [...userMap.values()].sort((a, b) => b.txCount - a.txCount || b.hpp - a.hpp);
       const userColors = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#f97316"];
       const userLabels = userSorted.length ? userSorted.map(u => u.name) : ["Belum Ada Data User"];
@@ -1842,6 +1851,7 @@
       renderDrilldownSummary(tableRowsToShow, sc, isInternal, drillSt, drillSource);
       renderTransactionTable(tableRowsToShow, sc, isInternal);
     }
+    
     function togglePoStatusDrilldown(statusKey, sourceMode, shouldScroll = false) {
       if (state.poStatusDrilldown === statusKey && state.poStatusDrillSource === sourceMode) {
         state.poStatusDrilldown = null;
@@ -2056,8 +2066,7 @@
         const hh = String(now.getHours()).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
         const ss = String(now.getSeconds()).padStart(2, "0");
-        const tsEl = document.getElementById("syncTimestamp");
-        if (tsEl) tsEl.textContent = `${formatTanggalIndo(now)}, ${hh}.${mm}.${ss} WIB`;
+        const tsEl = document.getElementById("syncTimestamp"); if (tsEl) tsEl.textContent = `${formatTanggalIndo(now)}, ${hh}.${mm}.${ss} WIB`;
         populateFilters();
         populateRfqFilters();
         renderDashboard();
@@ -2164,8 +2173,7 @@
         renderRfqDashboard();
       } catch (e) {
         console.error("Initial render error:", e);
-        const tsEl = document.getElementById("syncTimestamp");
-        if (tsEl) tsEl.textContent = "Siap (Fallback)";
+        document.getElementById("syncTimestamp").textContent = "Siap (Fallback)";
       }
       loadDashboardData(false);
       setInterval(() => loadDashboardData(false), AUTO_REFRESH_MS);
@@ -2283,45 +2291,52 @@
       if ([...katSel.options].some(o => o.value === prevKat)) katSel.value = prevKat;
       if ([...custSel.options].some(o => o.value === prevCust)) custSel.value = prevCust;
     }
-    function syncRfqTabChrome(isInternal) {
+    function isInternalRfqRow(row, rfqSc, orderSc) {
+      if (isInternalTransaction(row, {
+        kategoriSegmen: rfqSc.kategoriSegmen,
+        customer: rfqSc.customer
+      })) {
+        return true;
+      }
+      const sq = rfqSc.noSq && hasValue(row[rfqSc.noSq]) ? String(row[rfqSc.noSq]).trim().toUpperCase() : "";
+      if (sq && !isLikelyUomValue(sq) && orderSc.noSq) {
+        const matchedOrd = state.orderRows.find(
+          o => hasValue(o[orderSc.noSq]) && String(o[orderSc.noSq]).trim().toUpperCase() === sq
+        );
+        if (matchedOrd && isInternalTransaction(matchedOrd, orderSc)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function syncRfqTabChrome(isRfqInternal) {
       const tabKom = document.getElementById("tabRfqKomersial");
       const tabInt = document.getElementById("tabRfqInternal");
       const hint = document.getElementById("rfqTabModeHint");
-      const kpiTitle = document.getElementById("kpiRfqSectionTitle");
-      const tableTitle = document.getElementById("titleRfqTable");
-      if (!isInternal) {
+      const kpiTitle = document.getElementById("rfqKpiSectionTitle");
+      const tblTitle = document.getElementById("rfqDetailTableTitle");
+      if (!isRfqInternal) {
         tabKom.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow-xs transition flex items-center gap-2";
         tabKom.setAttribute("aria-selected", "true");
         tabInt.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2";
         tabInt.setAttribute("aria-selected", "false");
-        hint.innerHTML = `Menampilkan funnel RFQ <span class="font-semibold text-blue-700">Komersial</span> (Non-Internal)`;
-        kpiTitle.textContent = "Ringkasan Funnel MASTER RFQ Komersial (Non-Internal) & Konversi ke MASTER ORDER";
-        tableTitle.textContent = "Detail MASTER RFQ Komersial & Link ke Order";
+        hint.innerHTML = `Menampilkan analisis RFQ <span class="font-semibold text-blue-700">Komersial</span> (Internal dipisahkan ke tab Internal)`;
+        kpiTitle.textContent = "Ringkasan Funnel MASTER RFQ Komersial & Konversi ke MASTER ORDER";
+        tblTitle.textContent = "Detail MASTER RFQ Komersial & Link ke Order";
       } else {
         tabInt.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 text-white shadow-xs transition flex items-center gap-2";
         tabInt.setAttribute("aria-selected", "true");
         tabKom.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-2";
         tabKom.setAttribute("aria-selected", "false");
-        hint.innerHTML = `Menampilkan funnel RFQ <span class="font-semibold text-amber-700">Internal</span> (SIBIMA / GA / AMIN)`;
-        kpiTitle.textContent = "Ringkasan Funnel MASTER RFQ Internal (SIBIMA / GA / AMIN)";
-        tableTitle.textContent = "Detail MASTER RFQ Internal & Link ke Order";
+        hint.innerHTML = `Menampilkan analisis RFQ <span class="font-semibold text-amber-700">Internal</span> (terpisah dari hitungan Komersial)`;
+        kpiTitle.textContent = "Ringkasan Funnel MASTER RFQ Internal";
+        tblTitle.textContent = "Detail MASTER RFQ Internal";
       }
     }
     function renderRfqDashboard() {
       const rfqSc = getRfqSchema(state.rfqRows);
+      const orderSc = getOrderSchema(state.orderRows);
       const orderSqMap = buildOrderSqMap();
-      const totalOpenCommercial = state.rfqRows.filter(
-        r => !isInternalTransaction(r, rfqSc) && classifyRfqStatus(r, rfqSc, orderSqMap) === "OPEN"
-      ).length;
-      const navBadge = document.getElementById("navRfqOpenBadge");
-      if (navBadge) {
-        if (totalOpenCommercial > 0) {
-          navBadge.textContent = totalOpenCommercial > 99 ? "99+" : String(totalOpenCommercial);
-          navBadge.classList.remove("hidden");
-        } else {
-          navBadge.classList.add("hidden");
-        }
-      }
       const per = document.getElementById("rfqFilterPeriode").value;
       const kat = document.getElementById("rfqFilterKategori").value;
       const cust = document.getElementById("rfqFilterCustomer").value;
@@ -2341,21 +2356,32 @@
         }
         return true;
       });
-      const rfqCommercial = [];
-      const rfqInternal = [];
+      const komRows = [];
+      const intRows = [];
       matching.forEach(r => {
-        if (isInternalTransaction(r, rfqSc)) rfqInternal.push(r);
-        else rfqCommercial.push(r);
+        if (isInternalRfqRow(r, rfqSc, orderSc)) intRows.push(r);
+        else komRows.push(r);
       });
-      state.filteredRfqCommercial = rfqCommercial;
-      state.filteredRfqInternal = rfqInternal;
-      document.getElementById("badgeRfqCountKomersial").textContent = formatNumber(rfqCommercial.length);
-      document.getElementById("badgeRfqCountInternal").textContent = formatNumber(rfqInternal.length);
-      const isInternal = state.activeRfqTab === "INTERNAL";
-      syncRfqTabChrome(isInternal);
-      const filtered = isInternal ? rfqInternal : rfqCommercial;
+      state.filteredRfqKomersial = komRows;
+      state.filteredRfqInternal = intRows;
+      document.getElementById("badgeRfqCountKomersial").textContent = formatNumber(komRows.length);
+      document.getElementById("badgeRfqCountInternal").textContent = formatNumber(intRows.length);
+      const isRfqInternal = state.activeRfqTab === "INTERNAL";
+      syncRfqTabChrome(isRfqInternal);
+      const filtered = isRfqInternal ? intRows : komRows;
       state.filteredRfqRows = filtered;
-      document.getElementById("rfqSyncBadge").textContent = `${formatNumber(filtered.length)} baris RFQ (${isInternal ? "Internal" : "Komersial"})`;
+      document.getElementById("rfqSyncBadge").textContent = `${formatNumber(filtered.length)} baris RFQ`;
+      // Update sidebar badge for Open RFQs in active sub-tab
+      const totalOpenActive = filtered.filter(r => classifyRfqStatus(r, rfqSc, orderSqMap) === "OPEN").length;
+      const navBadge = document.getElementById("navRfqOpenBadge");
+      if (navBadge) {
+        if (totalOpenActive > 0) {
+          navBadge.textContent = totalOpenActive > 99 ? "99+" : String(totalOpenActive);
+          navBadge.classList.remove("hidden");
+        } else {
+          navBadge.classList.add("hidden");
+        }
+      }
       let countTotal = filtered.length;
       let countQuoted = 0;
       let countConverted = 0;
@@ -2398,6 +2424,7 @@
       document.getElementById("kpiRfqOpen").textContent = formatNumber(countOpen);
       document.getElementById("kpiRfqNilaiPenawaran").textContent = formatRupiah(totalNilai);
       document.getElementById("subRfqNilaiConverted").textContent = `Win: ${formatRupiah(convertedNilai)}`;
+      // Trend Chart
       const sortedMonths = [...monthMap.keys()].sort();
       const trendLabels = sortedMonths.length ? sortedMonths.map(getMonthLabel) : ["Belum Ada Data"];
       const trendCounts = sortedMonths.length ? sortedMonths.map(k => monthMap.get(k).count) : [0];
@@ -2410,7 +2437,7 @@
             {
               label: "Jumlah RFQ",
               data: trendCounts,
-              backgroundColor: "rgba(37, 99, 235, 0.8)",
+              backgroundColor: isRfqInternal ? "rgba(217, 119, 6, 0.8)" : "rgba(37, 99, 235, 0.8)",
               borderRadius: 6,
               yAxisID: "y"
             },
@@ -2446,6 +2473,7 @@
           }
         }
       });
+      // Funnel Donut
       const countQuotedOnly = Math.max(0, countQuoted - countConverted);
       upsertChart("rfqFunnel", "chartRfqFunnel", {
         type: "doughnut",
@@ -2534,9 +2562,8 @@
     }
     function exportRfqCsv() {
       const rows = state.filteredRfqRows || [];
-      const isInternal = state.activeRfqTab === "INTERNAL";
       if (!rows.length) {
-        showStatusBanner(`Tidak ada data RFQ ${isInternal ? "internal" : "komersial"} terfilter untuk diekspor.`, "warn");
+        showStatusBanner("Tidak ada data RFQ terfilter untuk diekspor.", "warn");
         return;
       }
       const headers = Object.keys(rows[0]);
@@ -2544,16 +2571,16 @@
         headers.map(h => `"${String(h).replace(/"/g, '""')}"`).join(","),
         ...rows.map(r => headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
       ];
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = isInternal ? "SIBIMA_MASTER_RFQ_Internal_Terfilter.csv" : "SIBIMA_MASTER_RFQ_Komersial_Terfilter.csv";
+      a.download = "SIBIMA_MASTER_RFQ_Terfilter.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showStatusBanner(`Berhasil mengekspor data MASTER RFQ ${isInternal ? "internal" : "komersial"} terfilter ke CSV.`, "success");
+      showStatusBanner("Berhasil mengekspor data MASTER RFQ terfilter ke CSV.", "success");
     }
     document.getElementById("navBtnOrder").addEventListener("click", () => switchMainView("ORDER"));
     document.getElementById("navBtnRfq").addEventListener("click", () => switchMainView("RFQ"));
