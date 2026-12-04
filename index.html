@@ -2464,7 +2464,10 @@
           c => c.includes("TOTAL PENAWARAN"),
           c => c.includes("HARGA PENAWARAN"),
           c => c.includes("PENAWARAN"),
+          c => c === "TOTAL HARGA JUAL",
           c => c.includes("TOTAL HARGA JUAL"),
+          c => c === "HARGA JUAL",
+          c => c.includes("HARGA JUAL"),
           c => c.includes("ESTIMASI")
         ])
       };
@@ -2483,13 +2486,15 @@
         const status = sc.status && hasValue(r[sc.status]) ? String(r[sc.status]).trim() : "";
         const hasPoUser = hasValue(poCust);
 
+        const rowJual = getRowPenjualanExclPpn(r, sc);
         if (!map.has(sq)) {
           map.set(sq, {
             noSo,
             noPo,
             noPoCust: poCust,
             hasPoUser,
-            status
+            status,
+            totalJual: rowJual
           });
         } else {
           const prev = map.get(sq);
@@ -2498,6 +2503,7 @@
           if (!prev.noPo && noPo) prev.noPo = noPo;
           if (!prev.status && status) prev.status = status;
           if (hasPoUser) prev.hasPoUser = true;
+          prev.totalJual += rowJual;
         }
       });
       return map;
@@ -2820,7 +2826,11 @@
 
         filtered.forEach(r => {
           const st = classifyRfqStatus(r, rfqSc, orderSqMap);
-          const nilai = rfqSc.nilaiPenawaran ? parseCurrency(r[rfqSc.nilaiPenawaran]) : 0;
+          const sqKey = rfqSc.noSq && hasValue(r[rfqSc.noSq]) ? String(r[rfqSc.noSq]).trim().toUpperCase() : "";
+          let nilai = rfqSc.nilaiPenawaran ? parseCurrency(r[rfqSc.nilaiPenawaran]) : 0;
+          if (nilai === 0 && sqKey && orderSqMap.has(sqKey)) {
+            nilai = orderSqMap.get(sqKey).totalJual || 0;
+          }
           totalNilai += nilai;
 
           if (st === "CONVERTED") {
