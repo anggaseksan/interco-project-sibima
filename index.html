@@ -285,6 +285,24 @@
         </div>
       </section>
 
+      <!-- RFQ KENDALA SUMMARY (UNFINISHED) -->
+      <section id="rfqKendalaPanel" class="card-surface p-4 sm:p-5 space-y-3 border-l-4 border-l-amber-500">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+              <span>Kendala RFQ Belum Selesai</span>
+              <span id="rfqKendalaCountBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0 kendala</span>
+            </h2>
+            <p id="rfqKendalaSubtitle" class="text-xs text-slate-500 mt-0.5">Rekap catatan kendala pada RFQ yang masih Open / Quoted (belum menjadi Order)</p>
+          </div>
+          <button id="btnToggleRfqKendala" type="button" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition w-fit">
+            Tampilkan Hanya yang Ada Kendala
+          </button>
+        </div>
+        <div id="rfqKendalaChips" class="flex flex-wrap gap-2"></div>
+      </section>
+
       <!-- RFQ TABLE -->
       <section class="card-surface p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -763,6 +781,7 @@
       rfqRows: [],
       orderRows: [],
       activeRfqTab: "KOMERSIAL", // "KOMERSIAL" | "INTERNAL"
+      rfqOnlyKendala: false,
       filteredRfqRows: [],
       filteredRfqKomersial: [],
       filteredRfqInternal: [],
@@ -2927,7 +2946,65 @@
         }).join("");
       }
 
-      renderRfqTable(filtered, rfqSc, orderSqMap, isRfqInternal);
+      const tableRows = renderRfqKendalaSummary(filtered, rfqSc, orderSqMap, isRfqInternal);
+      renderRfqTable(tableRows, rfqSc, orderSqMap, isRfqInternal);
+    }
+
+    function renderRfqKendalaSummary(rows, rfqSc, orderSqMap, isRfqInternal) {
+      const panel = document.getElementById("rfqKendalaPanel");
+      const badge = document.getElementById("rfqKendalaCountBadge");
+      const subtitle = document.getElementById("rfqKendalaSubtitle");
+      const chipsEl = document.getElementById("rfqKendalaChips");
+      const btnToggle = document.getElementById("btnToggleRfqKendala");
+
+      if (!panel) return rows;
+
+      subtitle.textContent = isRfqInternal
+        ? "Rekap catatan kendala pada RFQ Internal yang belum terjawab"
+        : "Rekap catatan kendala pada RFQ Komersial yang masih Open / Quoted (belum menjadi Order)";
+
+      const unfinishedWithKendala = [];
+      const kendalaMap = new Map();
+
+      rows.forEach(r => {
+        const isUnfinished = isRfqInternal
+          ? classifyInternalRfqStatus(r, rfqSc) === "BELUM"
+          : (() => {
+              const st = classifyRfqStatus(r, rfqSc, orderSqMap);
+              return st === "OPEN" || st === "QUOTED";
+            })();
+        if (!isUnfinished) return;
+
+        const kVal = rfqSc.kendala && hasValue(r[rfqSc.kendala]) ? String(r[rfqSc.kendala]).trim() : "";
+        if (kVal) {
+          unfinishedWithKendala.push(r);
+          kendalaMap.set(kVal, (kendalaMap.get(kVal) || 0) + 1);
+        }
+      });
+
+      badge.textContent = `${formatNumber(unfinishedWithKendala.length)} RFQ berkendala`;
+
+      if (state.rfqOnlyKendala) {
+        btnToggle.textContent = "✕ Tampilkan Semua RFQ";
+        btnToggle.className = "px-3 py-1.5 rounded-xl border border-amber-500 bg-amber-500 text-white text-xs font-bold transition w-fit";
+      } else {
+        btnToggle.textContent = "Tampilkan Hanya yang Ada Kendala";
+        btnToggle.className = "px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition w-fit";
+      }
+
+      if (!kendalaMap.size) {
+        chipsEl.innerHTML = `<span class="text-xs text-slate-400">Tidak ada catatan kendala pada RFQ yang belum selesai.</span>`;
+      } else {
+        const sorted = [...kendalaMap.entries()].sort((a, b) => b[1] - a[1]);
+        chipsEl.innerHTML = sorted.slice(0, 12).map(([kText, cnt]) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            <span class="font-medium max-w-[260px] truncate" title="${escapeHtml(kText)}">${escapeHtml(kText)}</span>
+            <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">${formatNumber(cnt)}</span>
+          </span>
+        `).join("") + (sorted.length > 12 ? `<span class="text-xs text-slate-400 self-center">+${sorted.length - 12} kendala lainnya</span>` : "");
+      }
+
+      return state.rfqOnlyKendala ? unfinishedWithKendala : rows;
     }
 
     function renderRfqTable(rows, rfqSc, orderSqMap, isRfqInternal = false) {
@@ -3041,12 +3118,17 @@
       document.getElementById(id).addEventListener("input", renderRfqDashboard);
       document.getElementById(id).addEventListener("change", renderRfqDashboard);
     });
+    document.getElementById("btnToggleRfqKendala").addEventListener("click", () => {
+      state.rfqOnlyKendala = !state.rfqOnlyKendala;
+      renderRfqDashboard();
+    });
     document.getElementById("btnRfqResetFilters").addEventListener("click", () => {
       document.getElementById("rfqFilterPeriode").value = "ALL";
       document.getElementById("rfqFilterKategori").value = "ALL";
       document.getElementById("rfqFilterCustomer").value = "ALL";
       document.getElementById("rfqFilterStatus").value = "ALL";
       document.getElementById("rfqFilterKeyword").value = "";
+      state.rfqOnlyKendala = false;
       renderRfqDashboard();
     });
 
