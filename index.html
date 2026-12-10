@@ -2823,13 +2823,15 @@
         let countCancel = 0;
         let totalNilai = 0;
         let convertedNilai = 0;
+        const seenFallbackSq = new Set();
 
         filtered.forEach(r => {
           const st = classifyRfqStatus(r, rfqSc, orderSqMap);
           const sqKey = rfqSc.noSq && hasValue(r[rfqSc.noSq]) ? String(r[rfqSc.noSq]).trim().toUpperCase() : "";
           let nilai = rfqSc.nilaiPenawaran ? parseCurrency(r[rfqSc.nilaiPenawaran]) : 0;
-          if (nilai === 0 && sqKey && orderSqMap.has(sqKey)) {
+          if (nilai === 0 && sqKey && orderSqMap.has(sqKey) && !seenFallbackSq.has(sqKey)) {
             nilai = orderSqMap.get(sqKey).totalJual || 0;
+            seenFallbackSq.add(sqKey);
           }
           totalNilai += nilai;
 
