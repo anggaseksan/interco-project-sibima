@@ -206,49 +206,64 @@
         </div>
 
         <div id="rfqKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-blue-500">
+          <div id="cardRfqTotal" role="button" tabindex="0" title="Klik untuk menampilkan semua RFQ di tabel" class="card-surface kpi-card p-4 border-t-2 border-t-blue-500 cursor-pointer hover:bg-blue-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span>Total RFQ Masuk</span>
               <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold">RFQ</span>
             </div>
             <div id="kpiRfqTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-            <div class="text-[11px] text-slate-400 mt-1">Total permintaan masuk</div>
+            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between gap-1">
+              <span>Total permintaan masuk</span>
+              <span class="text-[10px] font-semibold text-blue-600 shrink-0">Semua →</span>
+            </div>
           </div>
 
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-sky-500">
+          <div id="cardRfqQuoted" role="button" tabindex="0" title="Klik untuk memfilter RFQ Sudah Terjawab / Quoted" class="card-surface kpi-card p-4 border-t-2 border-t-sky-500 cursor-pointer hover:bg-sky-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span id="lblRfqQuoted">Sudah SQ (Quoted)</span>
               <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-bold">SQ</span>
             </div>
             <div id="kpiRfqQuoted" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</div>
-            <div id="subRfqQuoted" class="text-[11px] text-slate-400 mt-1">0,0% dari total RFQ</div>
+            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between gap-1">
+              <span id="subRfqQuoted" class="truncate">0,0% dari total RFQ</span>
+              <span class="text-[10px] font-semibold text-sky-600 shrink-0">Filter →</span>
+            </div>
           </div>
 
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500">
+          <div id="cardRfqConverted" role="button" tabindex="0" title="Klik untuk memfilter Converted to Order / Ada Kendala" class="card-surface kpi-card p-4 border-t-2 border-t-emerald-500 cursor-pointer hover:bg-emerald-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span id="lblRfqConverted">Converted to Order</span>
               <span id="badgeRfqConverted" class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">WIN</span>
             </div>
             <div id="kpiRfqConverted" class="text-xl sm:text-2xl font-extrabold text-emerald-700">0</div>
-            <div id="subRfqWinRate" class="text-[11px] text-slate-400 mt-1">Win Rate: 0,0%</div>
+            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between gap-1">
+              <span id="subRfqWinRate" class="truncate">Win Rate: 0,0%</span>
+              <span class="text-[10px] font-semibold text-emerald-600 shrink-0">Filter →</span>
+            </div>
           </div>
 
-          <div class="card-surface kpi-card p-4 border-t-2 border-t-amber-500">
+          <div id="cardRfqOpen" role="button" tabindex="0" title="Klik untuk memfilter RFQ Open / Belum Terjawab" class="card-surface kpi-card p-4 border-t-2 border-t-amber-500 cursor-pointer hover:bg-amber-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span id="lblRfqOpen">Open / Belum SQ</span>
               <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">OPEN</span>
             </div>
             <div id="kpiRfqOpen" class="text-xl sm:text-2xl font-extrabold text-amber-700">0</div>
-            <div id="subRfqOpen" class="text-[11px] text-slate-400 mt-1">Perlu follow-up penawaran</div>
+            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between gap-1">
+              <span id="subRfqOpen" class="truncate">Perlu follow-up penawaran</span>
+              <span class="text-[10px] font-semibold text-amber-600 shrink-0">Filter →</span>
+            </div>
           </div>
 
-          <div id="cardRfqBelumDiproses" class="card-surface kpi-card p-4 border-t-2 border-t-rose-500">
+          <div id="cardRfqBelumDiproses" role="button" tabindex="0" title="Klik untuk memfilter RFQ Komersial Belum Diproses" class="card-surface kpi-card p-4 border-t-2 border-t-rose-500 cursor-pointer hover:bg-rose-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span>Belum Diproses</span>
               <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[10px] font-bold">PENDING</span>
             </div>
             <div id="kpiRfqBelumDiproses" class="text-xl sm:text-2xl font-extrabold text-rose-700">0</div>
-            <div id="subRfqBelumDiproses" class="text-[11px] text-slate-400 mt-1">Harga kosong &amp; status kosong / cari vendor</div>
+            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between gap-1">
+              <span id="subRfqBelumDiproses" class="truncate">Harga kosong &amp; status kosong / cari vendor</span>
+              <span class="text-[10px] font-semibold text-rose-600 shrink-0">Filter →</span>
+            </div>
           </div>
 
           <div id="cardRfqNilai" class="card-surface kpi-card p-4 border-t-2 border-t-violet-500">
@@ -331,7 +346,7 @@
       </section>
 
       <!-- RFQ TABLE -->
-      <section class="card-surface p-4 sm:p-5 space-y-3">
+      <section id="rfqTableSection" class="card-surface p-4 sm:p-5 space-y-3 scroll-mt-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <h2 id="rfqDetailTableTitle" class="text-base sm:text-lg font-bold text-slate-900">Detail MASTER RFQ &amp; Link ke Order</h2>
@@ -2831,22 +2846,34 @@
         });
 
         const internalItems = [
-          { label: "Sudah Terjawab", count: countTerjawab, color: "#10b981" },
-          { label: "Belum Terjawab", count: countBelum, color: "#f59e0b" },
-          { label: "Cancel / Batal", count: countCancel, color: "#94a3b8" }
+          { label: "Sudah Terjawab", statusVal: "QUOTED", count: countTerjawab, color: "#10b981" },
+          { label: "Belum Terjawab", statusVal: "OPEN", count: countBelum, color: "#f59e0b" },
+          { label: "Cancel / Batal", statusVal: "CANCEL", count: countCancel, color: "#94a3b8" }
         ];
         document.getElementById("rfqFunnelLegend").innerHTML = internalItems.map(it => {
           const pct = countTotal > 0 ? ((it.count / countTotal) * 100).toFixed(1).replace(".", ",") : "0,0";
+          const active = stFilter === it.statusVal;
           return `
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 flex items-center justify-between gap-2">
+            <button type="button" data-funnel-status="${it.statusVal}" class="w-full text-left rounded-xl border ${active ? "border-blue-500 bg-blue-50/70 ring-1 ring-blue-500" : "border-slate-200 bg-slate-50/70 hover:bg-slate-100/80"} px-3 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
               <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${it.color}"></span>
                 <span>${it.label}</span>
               </div>
               <div class="text-xs font-extrabold text-slate-900">${formatNumber(it.count)} <span class="text-[11px] font-semibold text-slate-500">(${pct}%)</span></div>
-            </div>
+            </button>
           `;
         }).join("");
+        document.getElementById("rfqFunnelLegend").querySelectorAll("button[data-funnel-status]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-funnel-status");
+            const sel = document.getElementById("rfqFilterStatus");
+            state.rfqOnlyKendala = false;
+            state.rfqOnlyBelumDiproses = false;
+            sel.value = sel.value === val ? "ALL" : val;
+            renderRfqDashboard();
+            scrollToRfqTable();
+          });
+        });
       } else {
         let countQuoted = 0;
         let countConverted = 0;
@@ -2976,28 +3003,77 @@
         });
 
         const funnelItems = [
-          { label: "Converted to Order", count: countConverted, color: "#10b981" },
-          { label: "Quoted (Sudah SQ)", count: countQuotedOnly, color: "#0ea5e9" },
-          { label: "Open (Belum SQ)", count: countOpen, color: "#f59e0b" },
-          { label: "Cancel / Loss", count: countCancel, color: "#94a3b8" }
+          { label: "Converted to Order", statusVal: "CONVERTED", count: countConverted, color: "#10b981" },
+          { label: "Quoted (Sudah SQ)", statusVal: "QUOTED", count: countQuotedOnly, color: "#0ea5e9" },
+          { label: "Open (Belum SQ)", statusVal: "OPEN", count: countOpen, color: "#f59e0b" },
+          { label: "Cancel / Loss", statusVal: "CANCEL", count: countCancel, color: "#94a3b8" }
         ];
         document.getElementById("rfqFunnelLegend").innerHTML = funnelItems.map(it => {
           const pct = countTotal > 0 ? ((it.count / countTotal) * 100).toFixed(1).replace(".", ",") : "0,0";
+          const active = stFilter === it.statusVal;
           return `
-            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 flex items-center justify-between gap-2">
+            <button type="button" data-funnel-status="${it.statusVal}" class="w-full text-left rounded-xl border ${active ? "border-blue-500 bg-blue-50/70 ring-1 ring-blue-500" : "border-slate-200 bg-slate-50/70 hover:bg-slate-100/80"} px-3 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
               <div class="flex items-center gap-2 text-xs font-bold text-slate-800">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${it.color}"></span>
                 <span>${it.label}</span>
               </div>
               <div class="text-xs font-extrabold text-slate-900">${formatNumber(it.count)} <span class="text-[11px] font-semibold text-slate-500">(${pct}%)</span></div>
-            </div>
+            </button>
           `;
         }).join("");
+        document.getElementById("rfqFunnelLegend").querySelectorAll("button[data-funnel-status]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-funnel-status");
+            const sel = document.getElementById("rfqFilterStatus");
+            state.rfqOnlyKendala = false;
+            state.rfqOnlyBelumDiproses = false;
+            sel.value = sel.value === val ? "ALL" : val;
+            renderRfqDashboard();
+            scrollToRfqTable();
+          });
+        });
       }
 
+      syncRfqKpiCardStates(isRfqInternal, stFilter);
       const afterBelumRows = renderRfqBelumDiprosesPanel(filtered, rfqSc, orderSqMap, isRfqInternal);
       const tableRows = renderRfqKendalaSummary(afterBelumRows, rfqSc, orderSqMap, isRfqInternal);
       renderRfqTable(tableRows, rfqSc, orderSqMap, isRfqInternal);
+    }
+
+    function syncRfqKpiCardStates(isRfqInternal, stFilter) {
+      const cards = {
+        total: document.getElementById("cardRfqTotal"),
+        quoted: document.getElementById("cardRfqQuoted"),
+        converted: document.getElementById("cardRfqConverted"),
+        open: document.getElementById("cardRfqOpen"),
+        belum: document.getElementById("cardRfqBelumDiproses")
+      };
+      Object.values(cards).forEach(el => {
+        if (el) el.classList.remove("ring-2", "ring-blue-500", "ring-sky-500", "ring-emerald-500", "ring-amber-500", "ring-rose-500", "bg-slate-50");
+      });
+
+      if (state.rfqOnlyBelumDiproses && !isRfqInternal && cards.belum) {
+        cards.belum.classList.add("ring-2", "ring-rose-500", "bg-slate-50");
+        return;
+      }
+      if (state.rfqOnlyKendala && isRfqInternal && cards.converted) {
+        cards.converted.classList.add("ring-2", "ring-emerald-500", "bg-slate-50");
+        return;
+      }
+      if (stFilter === "QUOTED" && cards.quoted) {
+        cards.quoted.classList.add("ring-2", "ring-sky-500", "bg-slate-50");
+      } else if (stFilter === "CONVERTED" && !isRfqInternal && cards.converted) {
+        cards.converted.classList.add("ring-2", "ring-emerald-500", "bg-slate-50");
+      } else if (stFilter === "OPEN" && cards.open) {
+        cards.open.classList.add("ring-2", "ring-amber-500", "bg-slate-50");
+      } else if (stFilter === "ALL" && !state.rfqOnlyKendala && !state.rfqOnlyBelumDiproses && cards.total) {
+        cards.total.classList.add("ring-2", "ring-blue-500", "bg-slate-50");
+      }
+    }
+
+    function scrollToRfqTable() {
+      const tblSec = document.getElementById("rfqTableSection");
+      if (tblSec) tblSec.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function isRfqCommercialBelumDiproses(row, rfqSc, orderSqMap) {
@@ -3087,7 +3163,7 @@
       if (!panel) return rows;
 
       subtitle.textContent = isRfqInternal
-        ? "Rekap catatan kendala pada RFQ Internal yang belum terjawab"
+        ? "Rekap catatan kendala pada RFQ Internal"
         : "Rekap catatan kendala pada RFQ Komersial yang masih Open / Quoted (belum menjadi Order)";
 
       const unfinishedWithKendala = [];
@@ -3095,7 +3171,7 @@
 
       rows.forEach(r => {
         const isUnfinished = isRfqInternal
-          ? classifyInternalRfqStatus(r, rfqSc) === "BELUM"
+          ? true
           : (() => {
               const st = classifyRfqStatus(r, rfqSc, orderSqMap);
               return st === "OPEN" || st === "QUOTED";
@@ -3233,12 +3309,82 @@
 
     document.getElementById("navBtnOrder").addEventListener("click", () => switchMainView("ORDER"));
     document.getElementById("navBtnRfq").addEventListener("click", () => switchMainView("RFQ"));
+    function bindKpiCardAction(id, handler) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("click", handler);
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handler();
+        }
+      });
+    }
+
+    bindKpiCardAction("cardRfqTotal", () => {
+      document.getElementById("rfqFilterStatus").value = "ALL";
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = false;
+      renderRfqDashboard();
+      scrollToRfqTable();
+    });
+
+    bindKpiCardAction("cardRfqQuoted", () => {
+      const sel = document.getElementById("rfqFilterStatus");
+      const isAlready = sel.value === "QUOTED" && !state.rfqOnlyKendala && !state.rfqOnlyBelumDiproses;
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = false;
+      sel.value = isAlready ? "ALL" : "QUOTED";
+      renderRfqDashboard();
+      scrollToRfqTable();
+    });
+
+    bindKpiCardAction("cardRfqConverted", () => {
+      const sel = document.getElementById("rfqFilterStatus");
+      if (state.activeRfqTab === "INTERNAL") {
+        // Pada tab Internal, kartu ke-3 adalah "Ada Kendala"
+        sel.value = "ALL";
+        state.rfqOnlyBelumDiproses = false;
+        state.rfqOnlyKendala = !state.rfqOnlyKendala;
+      } else {
+        // Pada tab Komersial, kartu ke-3 adalah "Converted to Order"
+        const isAlready = sel.value === "CONVERTED" && !state.rfqOnlyKendala && !state.rfqOnlyBelumDiproses;
+        state.rfqOnlyKendala = false;
+        state.rfqOnlyBelumDiproses = false;
+        sel.value = isAlready ? "ALL" : "CONVERTED";
+      }
+      renderRfqDashboard();
+      scrollToRfqTable();
+    });
+
+    bindKpiCardAction("cardRfqOpen", () => {
+      const sel = document.getElementById("rfqFilterStatus");
+      const isAlready = sel.value === "OPEN" && !state.rfqOnlyKendala && !state.rfqOnlyBelumDiproses;
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = false;
+      sel.value = isAlready ? "ALL" : "OPEN";
+      renderRfqDashboard();
+      scrollToRfqTable();
+    });
+
+    bindKpiCardAction("cardRfqBelumDiproses", () => {
+      document.getElementById("rfqFilterStatus").value = "ALL";
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = !state.rfqOnlyBelumDiproses;
+      renderRfqDashboard();
+      scrollToRfqTable();
+    });
+
     document.getElementById("tabRfqKomersial").addEventListener("click", () => {
       state.activeRfqTab = "KOMERSIAL";
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = false;
       renderRfqDashboard();
     });
     document.getElementById("tabRfqInternal").addEventListener("click", () => {
       state.activeRfqTab = "INTERNAL";
+      state.rfqOnlyKendala = false;
+      state.rfqOnlyBelumDiproses = false;
       renderRfqDashboard();
     });
     ["rfqFilterPeriode", "rfqFilterKategori", "rfqFilterCustomer", "rfqFilterStatus", "rfqFilterKeyword"].forEach(id => {
