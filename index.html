@@ -160,7 +160,8 @@
               <option value="QUOTED">Quoted (Sudah SQ, Belum Order)</option>
               <option value="OPEN">Open (Aktif, Belum SQ)</option>
               <option value="PENDING">Pending / On Hold</option>
-              <option value="CLOSE">Close / Complete / Cancel</option>
+              <option value="COMPLETE">Complete (Proses Selesai)</option>
+              <option value="CLOSE">Close / Loss / Cancel</option>
             </select>
           </div>
           <div>
@@ -243,7 +244,7 @@
             </div>
           </div>
 
-          <div id="cardRfqOpen" role="button" tabindex="0" title="Klik untuk memfilter RFQ Open Aktif (Belum SQ, di luar Pending & Close)" class="card-surface kpi-card p-4 border-t-2 border-t-amber-500 cursor-pointer hover:bg-amber-50/30 select-none">
+          <div id="cardRfqOpen" role="button" tabindex="0" title="Klik untuk memfilter RFQ Open Aktif (Belum SQ, di luar Pending, Complete & Close)" class="card-surface kpi-card p-4 border-t-2 border-t-amber-500 cursor-pointer hover:bg-amber-50/30 select-none">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
               <span id="lblRfqOpen">Open / Belum SQ</span>
               <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold">OPEN</span>
@@ -319,7 +320,7 @@
               <span>RFQ Komersial Belum Diproses</span>
               <span id="rfqBelumDiprosesBadge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">0 item</span>
             </h2>
-            <p id="rfqBelumDiprosesSubtitle" class="text-xs text-slate-500 mt-0.5">RFQ komersial aktif yang harganya belum diisi serta status kosong atau proses cari vendor (di luar Pending / Hold / Close / Complete)</p>
+            <p id="rfqBelumDiprosesSubtitle" class="text-xs text-slate-500 mt-0.5">RFQ komersial aktif yang harganya belum diisi serta status kosong atau proses cari vendor (di luar Pending, Complete &amp; Close)</p>
           </div>
           <button id="btnToggleRfqBelumDiproses" type="button" class="px-3 py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 text-xs font-semibold transition w-fit">
             Filter: Hanya Belum Diproses
@@ -337,7 +338,7 @@
               <span>Kendala RFQ Belum Selesai</span>
               <span id="rfqKendalaCountBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">0 kendala</span>
             </h2>
-            <p id="rfqKendalaSubtitle" class="text-xs text-slate-500 mt-0.5">Rekap catatan kendala pada RFQ yang masih Open / Quoted / Pending (di luar Close / Complete / Converted)</p>
+            <p id="rfqKendalaSubtitle" class="text-xs text-slate-500 mt-0.5">Rekap catatan kendala pada RFQ yang masih Open / Quoted / Pending (di luar Close, Complete &amp; Converted)</p>
           </div>
           <button id="btnToggleRfqKendala" type="button" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition w-fit">
             Tampilkan Hanya yang Ada Kendala
@@ -803,11 +804,12 @@
     const INTERNAL_KEYWORDS = ["SIBIMA", "GA SIBIMA", "AMIN", "AMIIN", "GA AMIIN", "GA AMIN", "INTERNAL"];
     const BPV_STATUS_ORDER = ["TIDAK BPV", "BELUM BPV", "CREATED", "SENT TO AP", "DONE", "HUTANG N+30"];
 
-    // 1. ATURAN STATUS RFQ (Terminal Close/Complete/Cancel vs Pending/Hold vs Open/Quoted/Converted)
-    const RFQ_CLOSED_STATUSES = [
-      "CLOSE", "CLOSED", "COMPLETE", "COMPLETED",
-      "CANCEL", "CANCELED", "CANCELLED", "BATAL", "LOSS", "REJECT", "TIDAK JADI"
+    // 1. ATURAN STATUS RFQ: CLOSE (loss opportunity) vs COMPLETE (selesai diproses, bukan loss) vs PENDING vs OPEN/QUOTED/CONVERTED
+    const RFQ_CLOSE_LOSS_STATUSES = [
+      "CLOSE", "CLOSED", "CANCEL", "CANCELED", "CANCELLED",
+      "BATAL", "LOSS", "LOST", "REJECT", "REJECTED", "TIDAK JADI"
     ];
+    const RFQ_COMPLETE_STATUSES = ["COMPLETE", "COMPLETED", "SELESAI"];
     const RFQ_PENDING_STATUSES = ["PENDING", "HOLD", "ON HOLD", "DIHOLD"];
 
     const SAMPLE_RFQ_ROWS = [
@@ -2469,7 +2471,7 @@
       setInterval(() => loadDashboardData(false), AUTO_REFRESH_MS);
     });
 
-    // ==================== MASTER RFQ LOGIC (REVISED) ====================
+    // ==================== MASTER RFQ LOGIC ====================
     function switchMainView(viewName) {
       state.activeMainView = viewName === "RFQ" ? "RFQ" : "ORDER";
       const isRfq = state.activeMainView === "RFQ";
@@ -2556,10 +2558,16 @@
       return map;
     }
 
-    function isRfqStatusClosed(rawSt) {
+    function isRfqStatusCloseLoss(rawSt) {
       if (!rawSt) return false;
       const u = String(rawSt).trim().toUpperCase();
-      return RFQ_CLOSED_STATUSES.some(k => u === k || u.includes(k));
+      return RFQ_CLOSE_LOSS_STATUSES.some(k => u === k || u.includes(k));
+    }
+
+    function isRfqStatusComplete(rawSt) {
+      if (!rawSt) return false;
+      const u = String(rawSt).trim().toUpperCase();
+      return RFQ_COMPLETE_STATUSES.some(k => u === k || u.includes(k));
     }
 
     function isRfqStatusPending(rawSt) {
@@ -2570,11 +2578,12 @@
 
     /**
      * ATURAN KLASIFIKASI STATUS RFQ KOMERSIAL:
-     * 1. CONVERTED : Sudah ada NO SQ & terhubung dengan PO Customer di MASTER ORDER
-     * 2. CLOSE     : Status di MASTER RFQ adalah CLOSE / COMPLETE / CANCEL / BATAL / LOSS / REJECT (terminal)
-     * 3. PENDING   : Status di MASTER RFQ adalah PENDING / HOLD / ON HOLD (tertahan)
-     * 4. QUOTED    : Sudah memiliki NO SQ tetapi belum menjadi PO Customer
-     * 5. OPEN      : RFQ aktif yang masih berjalan & belum punya NO SQ
+     * 1. CONVERTED : Sudah ada NO SQ & terhubung dengan PO Customer di MASTER ORDER (Win)
+     * 2. CLOSE     : Loss opportunity (CLOSE / CANCEL / BATAL / LOSS / REJECT / TIDAK JADI)
+     * 3. COMPLETE  : Proses RFQ selesai (COMPLETE / SELESAI) di luar CONVERTED & CLOSE
+     * 4. PENDING   : Tertahan (PENDING / HOLD / ON HOLD)
+     * 5. QUOTED    : Sudah memiliki NO SQ tetapi belum menjadi PO Customer
+     * 6. OPEN      : RFQ aktif yang masih berjalan & belum punya NO SQ
      */
     function classifyRfqStatus(row, rfqSc, orderSqMap) {
       const sq = rfqSc.noSq && hasValue(row[rfqSc.noSq]) ? String(row[rfqSc.noSq]).trim().toUpperCase() : "";
@@ -2584,7 +2593,8 @@
         const ordMatch = orderSqMap.get(sq);
         if (ordMatch && ordMatch.hasPoUser) return "CONVERTED";
       }
-      if (isRfqStatusClosed(rawSt)) return "CLOSE";
+      if (isRfqStatusCloseLoss(rawSt)) return "CLOSE";
+      if (isRfqStatusComplete(rawSt)) return "COMPLETE";
       if (isRfqStatusPending(rawSt)) return "PENDING";
       if (sq) return "QUOTED";
       return "OPEN";
@@ -2592,10 +2602,11 @@
 
     /**
      * ATURAN KLASIFIKASI STATUS RFQ INTERNAL:
-     * 1. CLOSE    : CLOSE / COMPLETE / CANCEL / BATAL / LOSS / REJECT
-     * 2. PENDING  : PENDING / HOLD
-     * 3. TERJAWAB : TERJAWAB / SUDAH / DONE / SELESAI / QUOTED / OK
-     * 4. BELUM    : Masih open / belum terjawab
+     * 1. TERJAWAB  : TERJAWAB / SUDAH / DONE / QUOTED / OK
+     * 2. CLOSE     : Loss / cancel / batal / reject
+     * 3. COMPLETE  : COMPLETE / SELESAI
+     * 4. PENDING   : PENDING / HOLD
+     * 5. BELUM     : Masih open / belum terjawab
      */
     function classifyInternalRfqStatus(row, rfqSc) {
       const rawSt = rfqSc.status && hasValue(row[rfqSc.status]) ? String(row[rfqSc.status]).trim().toUpperCase() : "";
@@ -2603,13 +2614,13 @@
         rawSt.includes("TERJAWAB") ||
         rawSt.includes("SUDAH") ||
         rawSt.includes("DONE") ||
-        rawSt.includes("SELESAI") ||
         rawSt.includes("QUOTED") ||
         rawSt === "OK"
       ) {
         return "TERJAWAB";
       }
-      if (isRfqStatusClosed(rawSt)) return "CLOSE";
+      if (isRfqStatusCloseLoss(rawSt)) return "CLOSE";
+      if (isRfqStatusComplete(rawSt)) return "COMPLETE";
       if (isRfqStatusPending(rawSt)) return "PENDING";
       return "BELUM";
     }
@@ -2749,6 +2760,8 @@
               if (ist !== "BELUM") return false;
             } else if (stFilter === "PENDING") {
               if (ist !== "PENDING") return false;
+            } else if (stFilter === "COMPLETE") {
+              if (ist !== "COMPLETE") return false;
             } else if (stFilter === "CLOSE" || stFilter === "CANCEL") {
               if (ist !== "CLOSE") return false;
             }
@@ -2809,6 +2822,7 @@
         let countTerjawab = 0;
         let countBelum = 0;
         let countPending = 0;
+        let countComplete = 0;
         let countClose = 0;
         let countKendala = 0;
 
@@ -2816,11 +2830,12 @@
           const st = classifyInternalRfqStatus(r, rfqSc);
           if (st === "TERJAWAB") countTerjawab += 1;
           else if (st === "CLOSE") countClose += 1;
+          else if (st === "COMPLETE") countComplete += 1;
           else if (st === "PENDING") countPending += 1;
           else countBelum += 1;
 
-          // Kendala aktif hanya dihitung jika belum CLOSE
-          if (st !== "CLOSE" && rfqSc.kendala && hasValue(r[rfqSc.kendala])) countKendala += 1;
+          // Kendala aktif hanya dihitung jika belum CLOSE dan belum COMPLETE
+          if (st !== "CLOSE" && st !== "COMPLETE" && rfqSc.kendala && hasValue(r[rfqSc.kendala])) countKendala += 1;
 
           const dt = rfqSc.date ? parseDateSafe(r[rfqSc.date]) : null;
           if (dt) {
@@ -2872,10 +2887,10 @@
         upsertChart("rfqFunnel", "chartRfqFunnel", {
           type: "doughnut",
           data: {
-            labels: ["Sudah Terjawab", "Belum Terjawab", "Pending / Hold", "Close / Complete"],
+            labels: ["Sudah Terjawab", "Belum Terjawab", "Pending / Hold", "Complete", "Close (Loss)"],
             datasets: [{
-              data: countTotal > 0 ? [countTerjawab, countBelum, countPending, countClose] : [1, 0, 0, 0],
-              backgroundColor: ["#10b981", "#f59e0b", "#fb923c", "#94a3b8"],
+              data: countTotal > 0 ? [countTerjawab, countBelum, countPending, countComplete, countClose] : [1, 0, 0, 0, 0],
+              backgroundColor: ["#10b981", "#f59e0b", "#fb923c", "#6366f1", "#94a3b8"],
               borderWidth: 0
             }]
           },
@@ -2891,7 +2906,8 @@
           { label: "Sudah Terjawab", statusVal: "QUOTED", count: countTerjawab, color: "#10b981" },
           { label: "Belum Terjawab", statusVal: "OPEN", count: countBelum, color: "#f59e0b" },
           { label: "Pending / Hold", statusVal: "PENDING", count: countPending, color: "#fb923c" },
-          { label: "Close / Complete", statusVal: "CLOSE", count: countClose, color: "#94a3b8" }
+          { label: "Complete", statusVal: "COMPLETE", count: countComplete, color: "#6366f1" },
+          { label: "Close (Loss)", statusVal: "CLOSE", count: countClose, color: "#94a3b8" }
         ];
         document.getElementById("rfqFunnelLegend").innerHTML = internalItems.map(it => {
           const pct = countTotal > 0 ? ((it.count / countTotal) * 100).toFixed(1).replace(".", ",") : "0,0";
@@ -2922,6 +2938,7 @@
         let countConverted = 0;
         let countOpen = 0;
         let countPending = 0;
+        let countComplete = 0;
         let countBelumDiproses = 0;
         let countClose = 0;
         let totalNilai = 0;
@@ -2950,6 +2967,8 @@
             if (isBelumDiproses) countBelumDiproses += 1;
           } else if (st === "PENDING") {
             countPending += 1;
+          } else if (st === "COMPLETE") {
+            countComplete += 1;
           } else if (st === "CLOSE") {
             countClose += 1;
           }
@@ -3033,10 +3052,10 @@
         upsertChart("rfqFunnel", "chartRfqFunnel", {
           type: "doughnut",
           data: {
-            labels: ["Converted (Win)", "Quoted (SQ)", "Open (Belum SQ)", "Pending / Hold", "Close / Complete"],
+            labels: ["Converted (Win)", "Quoted (SQ)", "Open (Belum SQ)", "Pending / Hold", "Complete", "Close (Loss)"],
             datasets: [{
-              data: countTotal > 0 ? [countConverted, countQuotedOnly, countOpen, countPending, countClose] : [1, 0, 0, 0, 0],
-              backgroundColor: ["#10b981", "#0ea5e9", "#f59e0b", "#fb923c", "#94a3b8"],
+              data: countTotal > 0 ? [countConverted, countQuotedOnly, countOpen, countPending, countComplete, countClose] : [1, 0, 0, 0, 0, 0],
+              backgroundColor: ["#10b981", "#0ea5e9", "#f59e0b", "#fb923c", "#6366f1", "#94a3b8"],
               borderWidth: 0
             }]
           },
@@ -3053,7 +3072,8 @@
           { label: "Quoted (Sudah SQ)", statusVal: "QUOTED", count: countQuotedOnly, color: "#0ea5e9" },
           { label: "Open (Belum SQ)", statusVal: "OPEN", count: countOpen, color: "#f59e0b" },
           { label: "Pending / Hold", statusVal: "PENDING", count: countPending, color: "#fb923c" },
-          { label: "Close / Complete", statusVal: "CLOSE", count: countClose, color: "#94a3b8" }
+          { label: "Complete", statusVal: "COMPLETE", count: countComplete, color: "#6366f1" },
+          { label: "Close (Loss)", statusVal: "CLOSE", count: countClose, color: "#94a3b8" }
         ];
         document.getElementById("rfqFunnelLegend").innerHTML = funnelItems.map(it => {
           const pct = countTotal > 0 ? ((it.count / countTotal) * 100).toFixed(1).replace(".", ",") : "0,0";
@@ -3125,7 +3145,7 @@
 
     function isRfqCommercialBelumDiproses(row, rfqSc, orderSqMap) {
       const st = classifyRfqStatus(row, rfqSc, orderSqMap);
-      // Hanya RFQ yang benar-benar masih OPEN (mengecualikan CONVERTED, QUOTED, PENDING, dan CLOSE/COMPLETE)
+      // Hanya RFQ yang benar-benar masih OPEN (mengecualikan CONVERTED, QUOTED, PENDING, COMPLETE, dan CLOSE)
       if (st !== "OPEN") return false;
 
       // 1. Harga belum ditulis sama sekali (kosong, "-", atau 0)
@@ -3138,7 +3158,8 @@
       const rawKendala = rfqSc.kendala && hasValue(row[rfqSc.kendala]) ? String(row[rfqSc.kendala]).trim().toUpperCase() : "";
       if (
         isRfqStatusPending(rawSt) ||
-        isRfqStatusClosed(rawSt) ||
+        isRfqStatusCloseLoss(rawSt) ||
+        isRfqStatusComplete(rawSt) ||
         rawKendala.includes("PENDING") ||
         rawKendala.includes("HOLD")
       ) {
@@ -3211,8 +3232,8 @@
       if (!panel) return rows;
 
       subtitle.textContent = isRfqInternal
-        ? "Rekap catatan kendala pada RFQ Internal yang masih berjalan / tertahan (di luar Close / Complete)"
-        : "Rekap catatan kendala pada RFQ Komersial yang masih Open / Quoted / Pending (di luar Close / Complete / Converted)";
+        ? "Rekap catatan kendala pada RFQ Internal yang masih berjalan / tertahan (di luar Close, Complete & Terjawab)"
+        : "Rekap catatan kendala pada RFQ Komersial yang masih Open / Quoted / Pending (di luar Close, Complete & Converted)";
 
       const unfinishedWithKendala = [];
       const kendalaMap = new Map();
@@ -3302,15 +3323,17 @@
           const ist = classifyInternalRfqStatus(r, rfqSc);
           if (ist === "TERJAWAB") {
             linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">✓ Sudah Terjawab</span>`;
+          } else if (ist === "COMPLETE") {
+            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold text-[11px]">✓ Complete</span>`;
           } else if (ist === "CLOSE") {
-            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold text-[11px]">Closed / Complete</span>`;
+            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold text-[11px]">Close (Loss)</span>`;
           } else if (ist === "PENDING") {
             linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-semibold text-[11px]">Pending / Hold</span>`;
           } else {
             linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Belum Terjawab</span>`;
           }
         } else {
-          // 3. ATURAN BADGE KOLOM STATUS ORDER (LINK)
+          // Badge kolom STATUS ORDER (LINK) membedakan CONVERTED (Win), COMPLETE (Selesai), dan CLOSE (Loss)
           const st = classifyRfqStatus(r, rfqSc, orderSqMap);
           const sq = rfqSc.noSq && hasValue(r[rfqSc.noSq]) ? String(r[rfqSc.noSq]).trim().toUpperCase() : "";
           const ordInfo = sq ? orderSqMap.get(sq) : null;
@@ -3318,8 +3341,10 @@
           if (st === "CONVERTED" && ordInfo) {
             const refDoc = ordInfo.noPoCust || ordInfo.noSo || ordInfo.noPo || sq;
             linkBadge = `<button type="button" data-jump-sq="${escapeHtml(sq)}" class="px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] transition" title="Klik untuk buka di MASTER ORDER">✓ Converted (${escapeHtml(refDoc)})</button>`;
+          } else if (st === "COMPLETE") {
+            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold text-[11px]">✓ Complete</span>`;
           } else if (st === "CLOSE") {
-            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-semibold text-[11px]">Closed / No Order</span>`;
+            linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold text-[11px]">Close (Loss)</span>`;
           } else if (st === "PENDING") {
             linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-semibold text-[11px]">Pending / Hold</span>`;
           } else if (st === "QUOTED") {
