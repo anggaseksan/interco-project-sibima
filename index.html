@@ -161,7 +161,7 @@
               <option value="OPEN">Open (Aktif, Belum SQ)</option>
               <option value="PENDING">Pending / On Hold</option>
               <option value="COMPLETE">Complete (Proses Selesai)</option>
-              <option value="CLOSE">Close / Loss / Cancel</option>
+              <option value="CLOSE">Close (Loss / Cancel)</option>
             </select>
           </div>
           <div>
@@ -813,7 +813,7 @@
     const RFQ_PENDING_STATUSES = ["PENDING", "HOLD", "ON HOLD", "DIHOLD"];
 
     const SAMPLE_RFQ_ROWS = [
-      { "TANGGAL RFQ": "2026-07-09", "KATEGORI": "PROYEK", "KATEGORI (1)": "ELEKTRONIK", "CUSTOMER": "PT. ASRI KARYA LESTARI", "ITEM PERMINTAAN": "UPS Rackmount 3000VA", "QTY": 2, "STATUS": "COMPLETE", "NO SQ": "SIBSQ26070001" }
+      { "TANGGAL RFQ": "2026-07-09", "KATEGORI": "PROYEK", "KATEGORI (1)": "ELEKTRONIK", "CUSTOMER": "PT. ASRI KARYA LESTARI", "ITEM PERMINTAAN (SUDAH NAMA BRP)": "UPS Rackmount 3000VA", "QTY": 2, "STATUS": "COMPLETE", "NO SQ": "SIBSQ26070001" }
     ];
 
     const SAMPLE_ORDER_ROWS = [
@@ -1106,9 +1106,8 @@
         for (let c = 0; c < headers.length; c++) {
           obj[headers[c]] = line[c] !== undefined ? String(line[c]).trim() : "";
         }
-        const hasCoreData = ["KATEGORI", "CUSTOMER", "ITEM", "ITEM PERMINTAAN", "NO PO", "NO PR", "NO SO", "NO SQ", "TOTAL HARGA BELI", "TOTAL HARGA JUAL"]
-          .some(k => hasValue(obj[k]));
-        if (!hasCoreData) continue;
+        const nonEmptyCount = headers.filter(h => hasValue(obj[h])).length;
+        if (nonEmptyCount < 2) continue;
         out.push(obj);
       }
       return out;
@@ -2496,18 +2495,39 @@
     function getRfqSchema(rows) {
       const cols = rows.length ? Object.keys(rows[0]) : [];
       const katSegmen = findCol(cols, [c => c === "KATEGORI"]);
-      const katBarang = findCol(cols, [c => c === "KATEGORI (1)", c => c.includes("KATEGORI BARANG")]) || katSegmen;
+      const katBarang = findCol(cols, [
+        c => c === "KATEGORI (1)",
+        c => c === "KATEGORI BARANG",
+        c => c.includes("KATEGORI BARANG")
+      ]) || katSegmen;
+
+      const itemCol = findCol(cols, [
+        c => c === "ITEM PERMINTAAN (SUDAH NAMA BRP)",
+        c => c.includes("ITEM PERMINTAAN"),
+        c => c === "ITEM PERMINTAAN",
+        c => c === "NAMA BARANG",
+        c => c === "ITEM / BARANG",
+        c => c === "DESKRIPSI BARANG",
+        c => c === "DESKRIPSI ITEM",
+        c => c === "URAIAN BARANG",
+        c => c === "ITEM",
+        c => (c.includes("BARANG") || c.includes("ITEM") || c.includes("DESKRIPSI") || c.includes("URAIAN")) &&
+             !c.includes("KATEGORI") && !c.includes("KODE") && !c.includes("SATUAN") && !c.includes("UOM") && !c.includes("QTY")
+      ]);
+
       return {
         date: findCol(cols, [c => c === "TANGGAL RFQ", c => c === "TGL RFQ", c => c.includes("TANGGAL"), c => c.startsWith("TGL")]),
         kategoriSegmen: katSegmen,
         kategoriBarang: katBarang,
         customer: findCol(cols, [c => c === "CUSTOMER", c => c.includes("CUSTOMER") && !c.includes("PIC")]),
-        item: findCol(cols, [c => c === "ITEM PERMINTAAN", c => c === "ITEM", c => c.includes("ITEM"), c => c.includes("BARANG")]),
+        item: itemCol,
+        itemFallback: cols.find(c => c !== itemCol && (c.includes("ITEM PERMINTAAN") || c === "ITEM")) || null,
         qty: findCol(cols, [c => c === "QTY", c => c.includes("QTY")]),
         noSq: findCol(cols, [c => c === "NO SQ", c => c.includes("NO SQ"), c => c.includes("QUOTATION")]),
         status: findCol(cols, [c => c === "STATUS", c => c.includes("STATUS")]),
         kendala: findCol(cols, [c => c === "KENDALA", c => c.includes("KENDALA"), c => c.includes("ALASAN"), c => c.includes("REMARK"), c => c.includes("CATATAN"), c => c.includes("KETERANGAN")]),
         nilaiPenawaran: findCol(cols, [
+          c => c === "HARGA JUAL EXCLUDE",
           c => c === "NILAI PENAWARAN",
           c => c.includes("NILAI PENAWARAN"),
           c => c.includes("TOTAL PENAWARAN"),
@@ -2520,6 +2540,12 @@
           c => c.includes("ESTIMASI")
         ])
       };
+    }
+
+    function getRfqItemValue(row, rfqSc) {
+      if (rfqSc.item && hasValue(row[rfqSc.item])) return row[rfqSc.item];
+      if (rfqSc.itemFallback && hasValue(row[rfqSc.itemFallback])) return row[rfqSc.itemFallback];
+      return "";
     }
 
     function buildOrderSqMap() {
@@ -2801,7 +2827,6 @@
       state.filteredRfqRows = filtered;
       document.getElementById("rfqSyncBadge").textContent = `${formatNumber(filtered.length)} baris RFQ`;
 
-      // Badge angka di sidebar RFQ hanya menghitung yang benar-benar masih aktif (OPEN / BELUM)
       const totalOpenActive = isRfqInternal
         ? filtered.filter(r => classifyInternalRfqStatus(r, rfqSc) === "BELUM").length
         : filtered.filter(r => classifyRfqStatus(r, rfqSc, orderSqMap) === "OPEN").length;
@@ -2834,7 +2859,6 @@
           else if (st === "PENDING") countPending += 1;
           else countBelum += 1;
 
-          // Kendala aktif hanya dihitung jika belum CLOSE dan belum COMPLETE
           if (st !== "CLOSE" && st !== "COMPLETE" && rfqSc.kendala && hasValue(r[rfqSc.kendala])) countKendala += 1;
 
           const dt = rfqSc.date ? parseDateSafe(r[rfqSc.date]) : null;
@@ -3145,15 +3169,12 @@
 
     function isRfqCommercialBelumDiproses(row, rfqSc, orderSqMap) {
       const st = classifyRfqStatus(row, rfqSc, orderSqMap);
-      // Hanya RFQ yang benar-benar masih OPEN (mengecualikan CONVERTED, QUOTED, PENDING, COMPLETE, dan CLOSE)
       if (st !== "OPEN") return false;
 
-      // 1. Harga belum ditulis sama sekali (kosong, "-", atau 0)
       const rawHarga = rfqSc.nilaiPenawaran ? row[rfqSc.nilaiPenawaran] : null;
       const hargaVal = rfqSc.nilaiPenawaran ? parseCurrency(rawHarga) : 0;
       if (hasValue(rawHarga) && hargaVal > 0) return false;
 
-      // 2. Bukan pending atau hold di kolom kendala
       const rawSt = rfqSc.status && hasValue(row[rfqSc.status]) ? String(row[rfqSc.status]).trim().toUpperCase() : "";
       const rawKendala = rfqSc.kendala && hasValue(row[rfqSc.kendala]) ? String(row[rfqSc.kendala]).trim().toUpperCase() : "";
       if (
@@ -3166,7 +3187,6 @@
         return false;
       }
 
-      // 3. Status kosong atau masih proses cari vendor (atau belum diproses/open)
       return (
         !rawSt ||
         rawSt.includes("CARI VENDOR") ||
@@ -3239,7 +3259,6 @@
       const kendalaMap = new Map();
 
       rows.forEach(r => {
-        // Hanya hitung kendala pada RFQ yang belum selesai/ditutup (mengecualikan CLOSE, COMPLETE, CONVERTED)
         const isUnfinished = isRfqInternal
           ? (() => {
               const ist = classifyInternalRfqStatus(r, rfqSc);
@@ -3311,7 +3330,7 @@
 
       tbody.innerHTML = rows.slice(0, 250).map(r => {
         const cells = cols.map(c => {
-          let val = r[c];
+          let val = (c === rfqSc.item) ? getRfqItemValue(r, rfqSc) : r[c];
           const u = String(c).toUpperCase();
           if (u.startsWith("TGL") || u.includes("TANGGAL")) val = formatTanggalIndo(val);
           else if (c === rfqSc.nilaiPenawaran) val = hasValue(val) ? formatRupiah(parseCurrency(val)) : "-";
@@ -3333,7 +3352,6 @@
             linkBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">Belum Terjawab</span>`;
           }
         } else {
-          // Badge kolom STATUS ORDER (LINK) membedakan CONVERTED (Win), COMPLETE (Selesai), dan CLOSE (Loss)
           const st = classifyRfqStatus(r, rfqSc, orderSqMap);
           const sq = rfqSc.noSq && hasValue(r[rfqSc.noSq]) ? String(r[rfqSc.noSq]).trim().toUpperCase() : "";
           const ordInfo = sq ? orderSqMap.get(sq) : null;
